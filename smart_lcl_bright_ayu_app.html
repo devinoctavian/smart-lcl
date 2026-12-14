@@ -1,0 +1,1783 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#FFFFFF;--bg2:#F7F9FC;
+  --navy:#0D2B4E;--cyan:#00D4FF;--coral:#FF6B6B;
+  --green:#2ECC71;--amber:#FFB84D;
+  --slate:#6B7C93;--border:#E8EDF5;
+  --cyanBg:#E5FBFF;--coralBg:#FFEAEA;--greenBg:#E8FBF0;--amberBg:#FFF6E5;--blueBg:#EAF0FF;
+}
+body{font-family:Inter,Poppins,Arial,sans-serif;background:#111827}
+.shell{display:flex;flex-direction:column;align-items:center;padding:12px;gap:12px}
+.scr-nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:420px}
+.sn-btn{background:#1A2E42;border:1px solid #2D4A60;border-radius:6px;color:#8BAFC4;font-size:10px;padding:5px 10px;cursor:pointer;transition:all .15s}
+.sn-btn:hover{background:#2D4A60;color:#fff}
+.sn-btn.act{background:#0D2B4E;border-color:#0D2B4E;color:#fff}
+.phone{width:340px;background:var(--bg);border-radius:28px;border:2px solid #1A2A3A;overflow:hidden;display:flex;flex-direction:column}
+.sbar{height:36px;background:var(--bg);display:flex;align-items:center;justify-content:space-between;padding:0 16px;flex-shrink:0}
+.sbar-t{color:var(--navy);font-size:12px;font-weight:700}
+.sbar-ic{display:flex;gap:5px}.sbar-ic i{color:var(--navy);font-size:12px}
+.pg{display:none;flex-direction:column;min-height:560px;background:var(--bg)}
+.pg.on{display:flex}
+.scrl{flex:1;overflow-y:auto;padding:0 13px 80px;scrollbar-width:none;background:var(--bg2)}
+.scrl::-webkit-scrollbar{display:none}
+.bnav{height:54px;background:#fff;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-around;flex-shrink:0;padding-bottom:2px;box-shadow:0 -2px 12px rgba(13,43,78,0.06)}
+.ni{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 8px;cursor:pointer;border-radius:8px;transition:background .15s}
+.ni i{font-size:19px;color:var(--navy)}
+.ni span{font-size:9px;color:var(--navy)}
+.ni.act i,.ni.act span{color:var(--cyan)}
+.ni.act i{color:var(--cyan)}
+.ni.act span{color:var(--navy)}
+.hdr{display:flex;align-items:center;gap:8px;padding:10px 13px 6px;flex-shrink:0;background:var(--bg)}
+.hdr-back{font-size:20px;color:var(--navy);cursor:pointer}
+.hdr-ttl{flex:1;font-size:16px;font-weight:700;color:var(--navy)}
+.card{background:#fff;border-radius:16px;border:1px solid var(--border);padding:12px;margin-bottom:8px;box-shadow:0 4px 20px rgba(13,43,78,0.06)}
+.chip{display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:600;cursor:default}
+.c-transit{background:var(--cyanBg);color:#005C73}
+.c-customs{background:var(--amberBg);color:#8A5A00}
+.c-delivered{background:var(--greenBg);color:#1A7A41}
+.c-booked{background:var(--blueBg);color:#0D2B4E}
+.c-pending{background:var(--coralBg);color:#C73E3E}
+.c-navy{background:var(--navy);color:#fff}
+.c-cyanline{background:var(--cyanBg);color:#005C73;border:1px solid var(--cyan)}
+.cm{background:#F1F3F7;color:var(--slate)}
+.tbtn{background:var(--navy);color:#fff;border:none;border-radius:12px;padding:12px 16px;font-size:13px;font-weight:600;width:100%;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:opacity .15s}
+.tbtn:hover{opacity:.88}
+.cbtn{background:var(--coral);color:#fff;border:none;border-radius:12px;padding:12px 16px;font-size:13px;font-weight:600;width:100%;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.obtn{background:#fff;border:1.5px solid var(--navy);border-radius:12px;color:var(--navy);padding:11px;font-size:13px;font-weight:600;width:100%;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.tertbtn{background:transparent;border:none;color:var(--cyan);font-size:13px;font-weight:600;cursor:pointer;padding:6px}
+.inp{background:#fff;border:1px solid var(--border);border-radius:10px;padding:9px 11px;font-size:12px;color:var(--navy);width:100%;outline:none;transition:border .15s}
+.inp:focus{border-color:var(--cyan)}
+.inp::placeholder{color:#A9B7C9}
+.lbl{font-size:11px;color:var(--slate);margin-top:8px;display:block;margin-bottom:3px;font-weight:500}
+.divl{height:1px;background:var(--border);margin:10px 0}
+.fab{position:absolute;bottom:62px;right:12px;width:46px;height:46px;border-radius:50%;background:var(--coral);display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;z-index:10;box-shadow:0 4px 16px rgba(255,107,107,0.4)}
+.fab i{font-size:20px;color:#fff}
+.tgl{width:38px;height:22px;border-radius:11px;position:relative;cursor:pointer;transition:background .2s;flex-shrink:0}
+.tgl-k{width:18px;height:18px;border-radius:50%;background:#fff;position:absolute;top:2px;left:2px;transition:left .2s}
+.toast{position:absolute;top:46px;left:13px;right:13px;background:var(--green);color:#fff;border-radius:10px;padding:9px 13px;font-size:12px;font-weight:600;z-index:50;display:none;align-items:center;gap:6px;box-shadow:0 4px 16px rgba(0,0,0,0.15)}
+.toast.show{display:flex}
+.toast.warn{background:var(--amber)}
+.toast.err{background:var(--coral)}
+.modal-bg{position:absolute;inset:0;background:rgba(13,43,78,0.45);z-index:40;display:none;align-items:flex-end}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:24px 24px 0 0;width:100%;padding:16px;box-shadow:0 -4px 24px rgba(13,43,78,0.15)}
+.modal-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 14px}
+.rating-star{font-size:20px;cursor:pointer;color:var(--border);transition:color .1s}
+.rating-star.lit{color:var(--amber)}
+.prog-track{height:6px;background:var(--border);border-radius:3px}
+.prog-fill{height:100%;border-radius:3px;background:var(--cyan);transition:width .3s}
+.step-ind{display:flex;align-items:center;gap:5px;padding:6px 13px;flex-shrink:0;background:var(--bg)}
+.sdot{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0}
+.sline{flex:1;height:2px;background:var(--border)}
+.sline.done{background:var(--green)}
+.map-area{height:190px;background:#EAF0FF;position:relative;overflow:hidden;flex-shrink:0}
+.tl-item{display:flex;gap:10px;margin-bottom:10px}
+.tl-dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--cyan);background:var(--cyan);flex-shrink:0;margin-top:2px}
+.tl-dot.pend{background:transparent;border-color:var(--border)}
+.tl-dot.live-d{background:var(--coral);border-color:var(--coral)}
+.iot-row{display:flex;gap:6px;margin:8px 0}
+.iot-chip{flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:6px;text-align:center}
+.qa-row{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:2px 0 6px}
+.qa-btn{background:#fff;border:1px solid var(--border);border-radius:14px;padding:11px 9px;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:68px;cursor:pointer;flex-shrink:0;transition:border-color .15s;box-shadow:0 4px 20px rgba(13,43,78,0.06)}
+.qa-btn:hover{border-color:var(--cyan)}
+.qa-btn i{font-size:21px;color:var(--navy)}
+.qa-btn span{font-size:9px;color:var(--slate);text-align:center}
+.chat-ai{background:#fff;border:1px solid var(--border);border-radius:16px 16px 16px 4px;padding:9px 11px;font-size:11px;color:var(--navy);max-width:230px;line-height:1.5;margin-bottom:8px;box-shadow:0 4px 20px rgba(13,43,78,0.06)}
+.chat-user{background:var(--navy);border-radius:16px 16px 4px 16px;padding:9px 11px;font-size:11px;color:#fff;max-width:200px;margin-left:auto;margin-bottom:8px;line-height:1.5}
+.chat-in-bar{height:54px;background:#fff;border-top:1px solid var(--border);display:flex;align-items:center;padding:0 10px;gap:7px;flex-shrink:0}
+.chat-inp{flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:8px 12px;font-size:11px;color:var(--navy);outline:none}
+.chat-inp:focus{border-color:var(--cyan)}
+.chat-inp::placeholder{color:#A9B7C9}
+.doc-card{background:#fff;border-radius:14px;border:1px solid var(--border);padding:10px 11px;margin-bottom:7px;display:flex;align-items:center;gap:9px;box-shadow:0 4px 20px rgba(13,43,78,0.05)}
+.doc-ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ncard{background:#fff;border-radius:12px;border:1px solid var(--border);border-left:3px solid;padding:9px 11px;margin-bottom:7px;display:flex;gap:9px;box-shadow:0 4px 20px rgba(13,43,78,0.05)}
+.prow{display:flex;align-items:center;gap:9px;padding:9px 11px;border-bottom:1px solid var(--border);cursor:pointer}
+.prow:last-child{border:none}
+.prow i{font-size:17px;color:var(--slate)}
+.prow span{font-size:12px;color:var(--navy);flex:1}
+.psec{background:#fff;border-radius:14px;border:1px solid var(--border);margin-bottom:7px;overflow:hidden;box-shadow:0 4px 20px rgba(13,43,78,0.05)}
+.psec-h{padding:7px 11px;font-size:10px;font-weight:700;color:var(--slate);letter-spacing:1px;border-bottom:1px solid var(--border)}
+.bar-chart{display:flex;align-items:flex-end;gap:5px;height:64px;margin:8px 0}
+.bar{background:var(--navy);border-radius:3px 3px 0 0;flex:1;transition:height .3s}
+.bar.hi{background:var(--cyan)}
+.fwd-card{background:#fff;border-radius:14px;border:1px solid var(--border);padding:11px;margin-bottom:8px;cursor:pointer;transition:border-color .15s;box-shadow:0 4px 20px rgba(13,43,78,0.05)}
+.fwd-card:hover{border-color:var(--cyan)}
+.fwd-card.sel{border-color:var(--cyan);background:var(--cyanBg)}
+.fill-bar{height:5px;background:var(--border);border-radius:3px;margin:5px 0;overflow:hidden}
+.fill-in{height:100%;background:var(--cyan);border-radius:3px}
+.succ-screen{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center;gap:12px;background:#fff}
+.succ-ring{width:90px;height:90px;border-radius:50%;border:4px solid var(--cyan);display:flex;align-items:center;justify-content:center}
+.filter-tabs{display:flex;gap:5px;overflow-x:auto;padding:0 13px 6px;scrollbar-width:none;flex-shrink:0;background:var(--bg)}
+.filter-tabs::-webkit-scrollbar{display:none}
+.ftab{padding:5px 11px;border-radius:20px;font-size:10px;font-weight:600;cursor:pointer;flex-shrink:0;transition:all .15s}
+.ftab.act{background:var(--navy);color:#fff}
+.ftab:not(.act){background:#fff;color:var(--slate);border:1px solid var(--border)}
+.edit-inline{background:transparent;border:none;border-bottom:1px solid var(--cyan);color:var(--navy);font-size:13px;font-weight:700;outline:none;width:100%;padding:2px 0}
+select.inp option{background:#fff;color:var(--navy)}
+.rate-stars{display:flex;gap:4px;margin:6px 0}
+.ship-card{background:#fff;border-radius:16px;border:1px solid var(--border);padding:11px;margin-bottom:7px;cursor:pointer;transition:border-color .15s;box-shadow:0 4px 20px rgba(13,43,78,0.06)}
+.ship-card:hover{border-color:var(--cyan)}
+.seg-tabs{display:flex;background:var(--bg2);border-radius:12px;padding:3px;gap:2px}
+.seg-tab{flex:1;text-align:center;padding:7px 0;border-radius:10px;font-size:11px;font-weight:600;color:var(--slate);cursor:pointer;transition:all .15s}
+.seg-tab.act{background:#fff;color:var(--navy);box-shadow:0 2px 8px rgba(13,43,78,0.08);border-bottom:2px solid var(--cyan)}
+.ayu-avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--cyanBg),#fff);border:2px solid var(--cyan);display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden}
+.ayu-avatar svg{width:100%;height:100%}
+.ayu-bubble-row{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px}
+.ayu-bubble-row .chat-ai{margin-bottom:0}
+.ayu-small{width:24px;height:24px;border-radius:50%;background:var(--cyanBg);border:1.5px solid var(--cyan);display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden}
+.ayu-small svg{width:100%;height:100%}
+.year-row{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-bottom:1px solid var(--border);cursor:pointer}
+.year-row.sel{background:var(--cyanBg)}
+.year-row span{font-size:14px;color:var(--slate)}
+.year-row.sel span{color:var(--navy);font-weight:700}
+.stepper{display:flex;align-items:center;gap:8px}
+.step-btn{width:28px;height:28px;border-radius:8px;background:var(--bg2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:var(--navy);font-weight:700;flex-shrink:0}
+.step-val{flex:1;text-align:center;font-size:14px;font-weight:700;color:var(--navy)}
+.auto-field{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:9px 11px;font-size:12px;color:var(--navy);display:flex;justify-content:space-between;align-items:center}
+.auto-badge{background:var(--cyanBg);color:#005C73;font-size:8px;font-weight:700;padding:2px 6px;border-radius:8px;display:inline-flex;align-items:center;gap:2px}
+</style>
+
+<div class="shell">
+<div class="scr-nav" id="scr-nav"></div>
+
+<div class="phone" style="position:relative">
+  <div class="sbar">
+    <span class="sbar-t" id="clk">9:41</span>
+    <div class="sbar-ic"><i class="ti ti-wifi"></i><i class="ti ti-battery-2"></i></div>
+  </div>
+
+  <div id="toast-global" class="toast"><i class="ti ti-check"></i><span id="toast-msg">Saved</span></div>
+
+  <!-- AYU SVG DEFINITION (reused everywhere) -->
+  <svg style="display:none">
+    <defs>
+      <g id="ayu-face">
+        <circle cx="50" cy="50" r="50" fill="#E5FBFF"/>
+        <ellipse cx="50" cy="56" rx="30" ry="32" fill="#F4C9A0"/>
+        <path d="M22,46 Q20,20 50,18 Q80,20 78,46 L74,40 Q50,28 26,40 Z" fill="#3A2E2A"/>
+        <circle cx="38" cy="56" r="5.5" fill="#fff"/>
+        <circle cx="62" cy="56" r="5.5" fill="#fff"/>
+        <circle cx="39" cy="57" r="3" fill="#0D2B4E"/>
+        <circle cx="63" cy="57" r="3" fill="#0D2B4E"/>
+        <circle cx="40.5" cy="55.5" r="1" fill="#fff"/>
+        <circle cx="64.5" cy="55.5" r="1" fill="#fff"/>
+        <path d="M42,68 Q50,75 58,68" stroke="#A85D3A" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <circle cx="32" cy="64" r="4" fill="#FF6B6B" opacity="0.35"/>
+        <circle cx="68" cy="64" r="4" fill="#FF6B6B" opacity="0.35"/>
+        <path d="M20,82 Q50,68 80,82 L80,100 L20,100 Z" fill="#00D4FF"/>
+        <rect x="44" y="80" width="12" height="12" rx="2" fill="#0D2B4E"/>
+      </g>
+    </defs>
+  </svg>
+
+  <!-- ══════ SPLASH ══════ -->
+  <div class="pg on" id="pg-splash" style="background:#fff;align-items:center;justify-content:center;gap:10px;min-height:560px">
+    <div style="width:76px;height:76px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center"><span style="font-size:22px;font-weight:900;color:#fff;letter-spacing:2px">LCL</span></div>
+    <p style="font-size:21px;font-weight:700;color:var(--navy)">Smart LCL</p>
+    <p style="font-size:12px;color:var(--slate);font-style:italic">Export Smarter. Ship Faster.</p>
+    <div style="margin-top:14px;display:flex;align-items:flex-end;gap:8px">
+      <div class="ayu-avatar" style="width:56px;height:56px"><svg viewBox="0 0 100 100"><use href="#ayu-face"/></svg></div>
+      <div class="chat-ai" style="margin-bottom:0">Hi! I'm AYU <i class="ti ti-hand-stop" style="font-size:11px"></i></div>
+    </div>
+    <div style="margin-top:22px;display:flex;flex-direction:column;align-items:center;gap:14px">
+      <div style="display:flex;gap:7px" id="dots">
+        <div style="width:8px;height:8px;border-radius:50%;background:var(--cyan);opacity:1"></div>
+        <div style="width:8px;height:8px;border-radius:50%;background:var(--cyan);opacity:.5"></div>
+        <div style="width:8px;height:8px;border-radius:50%;background:var(--cyan);opacity:.25"></div>
+      </div>
+      <p style="font-size:10px;color:var(--slate)">v1.0.0</p>
+      <button class="tbtn" style="width:180px;margin-top:10px" onclick="nav('login')">Get Started</button>
+    </div>
+  </div>
+
+  <!-- ══════ ONBOARDING ══════ -->
+  <div class="pg" id="pg-onboard" style="background:#fff">
+    <div style="display:flex;justify-content:flex-end;padding:12px 16px 0"><span style="font-size:12px;color:var(--slate);cursor:pointer" onclick="nav('login')">Skip</span></div>
+    <div class="scrl" style="background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:20px" id="onboard-body">
+      <div id="ob-1" style="display:flex;flex-direction:column;align-items:center">
+        <svg width="220" height="160" viewBox="0 0 220 160">
+          <rect x="20" y="60" width="50" height="50" rx="8" fill="#E5FBFF" stroke="#00D4FF" stroke-width="2"/>
+          <rect x="80" y="40" width="50" height="70" rx="8" fill="#FFEAEA" stroke="#FF6B6B" stroke-width="2"/>
+          <rect x="140" y="55" width="50" height="55" rx="8" fill="#EAF0FF" stroke="#0D2B4E" stroke-width="2"/>
+          <path d="M40,130 L180,130 L195,150 L25,150 Z" fill="#0D2B4E"/>
+          <rect x="45" y="120" width="120" height="10" fill="#00D4FF"/>
+          <circle cx="60" cy="155" r="6" fill="#0D2B4E"/>
+          <circle cx="160" cy="155" r="6" fill="#0D2B4E"/>
+        </svg>
+        <p style="font-size:17px;font-weight:700;color:var(--navy);margin-top:14px">AI-Powered Cargo Matching</p>
+        <p style="font-size:12px;color:var(--slate);margin-top:6px;padding:0 10px;line-height:1.5">Get instant quotes in 60 seconds. Our AI finds the best forwarder for your shipment.</p>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:14px;background:var(--cyanBg);border-radius:14px;padding:8px 12px">
+          <div class="ayu-small" style="width:28px;height:28px"><svg viewBox="0 0 100 100"><use href="#ayu-face"/></svg></div>
+          <span style="font-size:11px;color:var(--navy);font-weight:500">I'll find your perfect shipping match!</span>
+        </div>
+      </div>
+      <div id="ob-2" style="display:none;flex-direction:column;align-items:center">
+        <svg width="220" height="160" viewBox="0 0 220 160">
+          <rect x="40" y="30" width="60" height="80" rx="6" fill="#fff" stroke="#0D2B4E" stroke-width="2"/>
+          <rect x="50" y="45" width="40" height="4" fill="#00D4FF"/>
+          <rect x="50" y="55" width="40" height="4" fill="#E8EDF5"/>
+          <rect x="50" y="65" width="30" height="4" fill="#E8EDF5"/>
+          <rect x="120" y="50" width="60" height="80" rx="6" fill="#fff" stroke="#FF6B6B" stroke-width="2"/>
+          <rect x="130" y="65" width="40" height="4" fill="#FF6B6B"/>
+          <rect x="130" y="75" width="40" height="4" fill="#E8EDF5"/>
+          <circle cx="100" cy="80" r="14" fill="#0D2B4E"/>
+          <path d="M94,80 L98,84 L106,74" stroke="#00D4FF" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <p style="font-size:17px;font-weight:700;color:var(--navy);margin-top:14px">Automated Customs Docs</p>
+        <p style="font-size:12px;color:var(--slate);margin-top:6px;padding:0 10px;line-height:1.5">CEISA 4.0 &amp; uCustoms auto-filled. Zero paperwork headaches.</p>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:14px;background:var(--cyanBg);border-radius:14px;padding:8px 12px">
+          <div class="ayu-small" style="width:28px;height:28px"><svg viewBox="0 0 100 100"><use href="#ayu-face"/></svg></div>
+          <span style="font-size:11px;color:var(--navy);font-weight:500">I'll handle all your paperwork!</span>
+        </div>
+      </div>
+      <div id="ob-3" style="display:none;flex-direction:column;align-items:center">
+        <svg width="220" height="160" viewBox="0 0 220 160">
+          <path d="M20,120 Q80,40 200,60" stroke="#00D4FF" stroke-width="3" fill="none" stroke-dasharray="6,4"/>
+          <circle cx="20" cy="120" r="6" fill="#0D2B4E"/>
+          <path d="M195,50 L210,60 L195,70 Q188,60 195,50 Z" fill="#FF6B6B"/>
+          <circle cx="120" cy="78" r="10" fill="#fff" stroke="#0D2B4E" stroke-width="2"/>
+          <circle cx="120" cy="78" r="4" fill="#00D4FF"/>
+        </svg>
+        <p style="font-size:17px;font-weight:700;color:var(--navy);margin-top:14px">Real-Time IoT Tracking</p>
+        <p style="font-size:12px;color:var(--slate);margin-top:6px;padding:0 10px;line-height:1.5">Know where your cargo is, every 15 minutes.</p>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:14px;background:var(--cyanBg);border-radius:14px;padding:8px 12px">
+          <div class="ayu-small" style="width:28px;height:28px"><svg viewBox="0 0 100 100"><use href="#ayu-face"/></svg></div>
+          <span style="font-size:11px;color:var(--navy);font-weight:500">I'll help you track everything!</span>
+        </div>
+      </div>
+    </div>
+    <div style="padding:14px 16px;display:flex;align-items:center;justify-content:space-between;background:#fff">
+      <div style="display:flex;gap:6px" id="ob-dots">
+        <div style="width:8px;height:8px;border-radius:50%;background:var(--navy)"></div>
+        <div style="width:8px;height:8px;border-radius:50%;background:var(--border)"></div>
+        <div style="width:8px;height:8px;border-radius:50%;background:var(--border)"></div>
+      </div>
+      <button class="tbtn" id="ob-next-btn" style="width:120px" onclick="obNext()">Next <i class="ti ti-arrow-right"></i></button>
+    </div>
+  </div>
+
+  <!-- ══════ LOGIN ══════ -->
+  <div class="pg" id="pg-login" style="background:#fff;overflow-y:auto">
+    <div style="display:flex;justify-content:flex-end;padding:12px 16px 0"><span class="chip c-cyanline">ID | EN</span></div>
+    <div style="padding:10px 13px 20px">
+      <div style="text-align:center;margin-bottom:16px">
+        <div style="width:60px;height:60px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center;margin:0 auto 8px"><span style="font-size:17px;font-weight:900;color:#fff">LCL</span></div>
+        <p style="font-size:17px;font-weight:700;color:var(--navy)">Welcome back, Exporter</p>
+      </div>
+      <div class="card">
+        <label class="lbl" style="margin-top:0">Email / Phone Number</label>
+        <input class="inp" id="login-email" placeholder="your@email.com" value="dika@batik.co.id">
+        <label class="lbl">Password</label>
+        <div style="position:relative">
+          <input class="inp" id="login-pass" placeholder="••••••••" type="password" value="password123" style="padding-right:34px">
+          <i class="ti ti-eye" style="position:absolute;right:9px;top:50%;transform:translateY(-50%);color:var(--slate);font-size:15px;cursor:pointer" onclick="togglePass()"></i>
+        </div>
+        <div style="text-align:right;margin-top:6px"><span style="font-size:11px;color:var(--cyan);font-weight:600;cursor:pointer" onclick="showToast('Password reset email sent!','info')">Forgot Password?</span></div>
+      </div>
+      <button class="tbtn" onclick="doLogin()">Login <i class="ti ti-arrow-right"></i></button>
+      <div style="text-align:center;margin:12px 0;font-size:11px;color:var(--slate)">— or continue with —</div>
+      <button class="obtn" onclick="showToast('Google login coming soon','warn')"><i class="ti ti-brand-google"></i> Login with Google</button>
+      <p style="text-align:center;font-size:11px;color:var(--slate);margin-top:12px">No account? <span style="color:var(--cyan);font-weight:600;cursor:pointer" onclick="nav('register')">Register</span></p>
+      <p style="text-align:center;font-size:10px;color:var(--slate);margin-top:14px">Secured by SSL · PDPA Compliant</p>
+    </div>
+  </div>
+
+  <!-- ══════ REGISTER ══════ -->
+  <div class="pg" id="pg-register" style="background:#fff;overflow-y:auto">
+    <div class="hdr"><i class="ti ti-arrow-left hdr-back" onclick="nav('login')"></i><span class="hdr-ttl">Create Account</span></div>
+    <div style="padding:0 13px 6px;flex-shrink:0">
+      <div class="prog-track"><div class="prog-fill" id="reg-prog" style="width:33%"></div></div>
+      <div class="step-ind" style="margin-top:6px">
+        <div class="sdot" id="sd1" style="background:var(--navy);color:#fff">1</div>
+        <div class="sline" id="sl1"></div>
+        <div class="sdot" id="sd2" style="background:var(--border);color:var(--slate)">2</div>
+        <div class="sline" id="sl2"></div>
+        <div class="sdot" id="sd3" style="background:var(--border);color:var(--slate)">3</div>
+      </div>
+    </div>
+    <div class="scrl" id="reg-body">
+      <div id="reg-s1">
+        <p style="font-size:10px;font-weight:700;color:var(--navy);letter-spacing:1px;margin-bottom:8px">BUSINESS INFO</p>
+        <div class="card">
+          <label class="lbl" style="margin-top:0">Full Name</label>
+          <input class="inp" id="r-name" placeholder="Your full name" value="Dika Fernandika">
+          <label class="lbl">Business Name (PT / CV / UD / Individual)</label>
+          <input class="inp" id="r-biz" placeholder="Business name" value="CV Batik Nusantara Indah">
+          <label class="lbl">Email</label>
+          <input class="inp" id="r-email" placeholder="email@example.com" value="dika@batik.co.id">
+          <label class="lbl">Phone (+62)</label>
+          <input class="inp" id="r-phone" placeholder="81234567890" value="81234567890">
+          <label class="lbl">Province</label>
+          <select class="inp" id="r-prov">
+            <option>East Java</option><option>West Java</option><option>Central Java</option><option>DKI Jakarta</option><option>Bali</option><option>West Kalimantan</option>
+          </select>
+          <label class="lbl">Business Type</label>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px" id="biz-types">
+            <span class="chip c-navy biztype" data-v="Manufacturer" onclick="selectBizType(this)">Manufacturer</span>
+            <span class="chip cm biztype" data-v="Trader" onclick="selectBizType(this)">Trader</span>
+            <span class="chip cm biztype" data-v="Handicraft" onclick="selectBizType(this)">Handicraft</span>
+            <span class="chip cm biztype" data-v="Food &amp; Bev" onclick="selectBizType(this)">Food &amp; Bev</span>
+            <span class="chip cm biztype" data-v="Other" onclick="selectBizType(this)">Other</span>
+          </div>
+        </div>
+        <button class="tbtn" onclick="regNext()">Continue <i class="ti ti-arrow-right"></i></button>
+      </div>
+      <div id="reg-s2" style="display:none">
+        <p style="font-size:10px;font-weight:700;color:var(--navy);letter-spacing:1px;margin-bottom:8px">BUSINESS DOCUMENTS</p>
+        <div class="card" id="nib-card" style="border:2px dashed var(--cyan);text-align:center;cursor:pointer" onclick="uploadDoc('nib-card','NIB')">
+          <i class="ti ti-upload" style="font-size:24px;color:var(--cyan)"></i>
+          <p style="font-size:12px;color:var(--navy);margin-top:6px;font-weight:600">NIB (Nomor Induk Berusaha)</p>
+          <p style="font-size:10px;color:var(--slate)">Tap to upload</p>
+        </div>
+        <div class="card" id="npwp-card" style="border:2px dashed var(--cyan);text-align:center;cursor:pointer;margin-top:8px" onclick="uploadDoc('npwp-card','NPWP')">
+          <i class="ti ti-upload" style="font-size:24px;color:var(--cyan)"></i>
+          <p style="font-size:12px;color:var(--navy);margin-top:6px;font-weight:600">NPWP Business</p>
+          <p style="font-size:10px;color:var(--slate)">Tap to upload</p>
+        </div>
+        <div class="card" id="siup-card" style="border:2px dashed var(--cyan);text-align:center;cursor:pointer;margin-top:8px;position:relative" onclick="uploadDoc('siup-card','SIUP')">
+          <span class="chip cm" style="position:absolute;top:8px;right:8px;font-size:9px">Optional</span>
+          <i class="ti ti-upload" style="font-size:24px;color:var(--cyan)"></i>
+          <p style="font-size:12px;color:var(--navy);margin-top:6px;font-weight:600">SIUP / TDP</p>
+          <p style="font-size:10px;color:var(--slate)">Tap to upload</p>
+        </div>
+        <div style="background:var(--cyanBg);border-left:3px solid var(--cyan);padding:10px;border-radius:0 10px 10px 0;margin:10px 0">
+          <p style="font-size:11px;color:#005C73;line-height:1.5">Documents verified within 24 hours. You can start a shipment quote immediately while pending.</p>
+        </div>
+        <button class="tbtn" onclick="regNext()">Submit for Verification <i class="ti ti-arrow-right"></i></button>
+        <button class="obtn" style="margin-top:8px" onclick="regBack()">Back</button>
+      </div>
+      <div id="reg-s3" style="display:none;text-align:center">
+        <div class="ayu-avatar" style="width:90px;height:90px;margin:24px auto 0"><svg viewBox="0 0 100 100"><use href="#ayu-face"/></svg></div>
+        <p style="font-size:18px;font-weight:700;color:var(--navy);margin-top:12px">You're all set!</p>
+        <p style="font-size:12px;color:var(--slate);margin-top:6px;line-height:1.6">Welcome to Smart LCL. Your account is pending verification. Start exploring!</p>
+        <button class="tbtn" style="margin-top:20px" onclick="finishReg()">Go to Dashboard <i class="ti ti-arrow-right"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════ HOME ══════ -->
+  <div class="pg" id="pg-home">
+    <div class="scrl" style="padding-top:10px">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:0 0 10px">
+        <div style="display:flex;align-items:center;gap:9px">
+          <div style="width:36px;height:36px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff" id="home-av">DF</div>
+          <div>
+            <p style="font-size:14px;font-weight:700;color:var(--navy)">Good morning, <span id="home-name">Dika</span></p>
+            <p style="font-size:10px;color:var(--slate)">SME Exporter · Verified</p>
+          </div>
+        </div>
+        <div style="display:flex;gap:9px;align-items:center">
+          <div style="position:relative;cursor:pointer" onclick="nav('notifications')">
+            <i class="ti ti-bell" style="font-size:21px;color:var(--navy)"></i>
+            <div id="notif-badge" style="position:absolute;top:-2px;right:-2px;width:14px;height:14px;background:var(--coral);border-radius:50%;font-size:8px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center">3</div>
+          </div>
+          <i class="ti ti-settings" style="font-size:21px;color:var(--navy);cursor:pointer" onclick="nav('profile')"></i>
+        </div>
+      </div>
+
+      <div class="qa-row">
+        <div class="qa-btn" onclick="nav('newship')"><i class="ti ti-package"></i><span>New Shipment</span></div>
+        <div class="qa-btn" onclick="nav('tracking')"><i class="ti ti-map-pin"></i><span>Track Cargo</span></div>
+        <div class="qa-btn" onclick="nav('documents')"><i class="ti ti-files"></i><span>Documents</span></div>
+        <div class="qa-btn" onclick="nav('analytics')"><i class="ti ti-chart-bar"></i><span>Analytics</span></div>
+        <div class="qa-btn" onclick="nav('chat')"><i class="ti ti-message-circle"></i><span>AYU Chat</span></div>
+      </div>
+
+      <div style="background:var(--navy);border-radius:16px;padding:11px;display:flex;align-items:center;gap:9px;margin:8px 0;cursor:pointer;position:relative" onclick="nav('aimatch')">
+        <div style="position:absolute;top:-6px;left:-6px" class="ayu-small" style="width:24px;height:24px"><svg viewBox="0 0 100 100"><use href="#ayu-face"/></svg></div>
+        <i class="ti ti-robot" style="font-size:22px;color:var(--cyan);margin-left:14px"></i>
+        <div style="flex:1"><p style="font-size:12px;font-weight:600;color:#fff">3 shipments ready to match</p><p style="font-size:10px;color:rgba(255,255,255,.65)">AYU found best forwarders for you</p></div>
+        <button style="background:var(--coral);border:none;border-radius:8px;color:#fff;font-size:10px;font-weight:600;padding:5px 9px;cursor:pointer">Review →</button>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0 7px">
+        <p style="font-size:13px;font-weight:700;color:var(--navy)">Active Shipments</p>
+        <span style="font-size:11px;color:var(--cyan);font-weight:600;cursor:pointer" onclick="nav('shipments')">View All →</span>
+      </div>
+
+      <div id="home-ships"></div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin:10px 0">
+        <div class="card" style="text-align:center;margin-bottom:0;padding:9px">
+          <div style="font-size:15px;font-weight:700;color:var(--navy)" id="stat-count">12</div>
+          <div style="font-size:9px;color:var(--slate)">Shipments</div>
+        </div>
+        <div class="card" style="text-align:center;margin-bottom:0;padding:9px">
+          <div style="font-size:15px;font-weight:700;color:var(--navy)" id="stat-cbm">47.3</div>
+          <div style="font-size:9px;color:var(--slate)">Total CBM</div>
+        </div>
+        <div class="card" style="text-align:center;margin-bottom:0;padding:9px">
+          <div style="font-size:12px;font-weight:700;color:var(--navy)" id="stat-rev">MYR 5,840</div>
+          <div style="font-size:9px;color:var(--slate)">Revenue</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <p style="font-size:12px;font-weight:700;color:var(--navy)">Market Rate Today</p>
+          <span style="font-size:10px;color:var(--slate)">Updated 5m ago</span>
+        </div>
+        <p style="font-size:13px;font-weight:700;color:var(--navy);margin-top:6px">1 MYR = Rp <span id="myr-rate">3,420</span></p>
+        <p style="font-size:11px;color:var(--slate)">Avg LCL Rate: MYR <span id="lcl-rate">52</span>/CBM today</p>
+        <button class="obtn" style="margin-top:8px;padding:7px;font-size:11px" onclick="refreshRate()"><i class="ti ti-refresh"></i> Refresh Rate</button>
+      </div>
+    </div>
+    <div class="bnav">
+      <div class="ni act" onclick="nav('home')"><i class="ti ti-home"></i><span>Home</span></div>
+      <div class="ni" onclick="nav('shipments')"><i class="ti ti-package"></i><span>Shipments</span></div>
+      <div class="ni" onclick="nav('documents')"><i class="ti ti-files"></i><span>Docs</span></div>
+      <div class="ni" onclick="nav('tracking')"><i class="ti ti-map-pin"></i><span>Track</span></div>
+      <div class="ni" onclick="nav('profile')"><i class="ti ti-user"></i><span>More</span></div>
+    </div>
+  </div>
+
+  <!-- ══════ SHIPMENTS ══════ -->
+  <div class="pg" id="pg-shipments" style="position:relative">
+    <div class="hdr"><span class="hdr-ttl">My Shipments</span><i class="ti ti-search" style="font-size:18px;color:var(--navy);cursor:pointer" onclick="openSearch()"></i></div>
+    <div class="filter-tabs">
+      <div class="ftab act" onclick="filterShips(this,'all')">All</div>
+      <div class="ftab" onclick="filterShips(this,'In Transit')">In Transit</div>
+      <div class="ftab" onclick="filterShips(this,'Pending')">Pending</div>
+      <div class="ftab" onclick="filterShips(this,'Customs')">Customs</div>
+      <div class="ftab" onclick="filterShips(this,'Delivered')">Delivered</div>
+    </div>
+    <div class="scrl" style="padding-top:8px" id="ships-list"></div>
+    <button class="fab" onclick="nav('newship')"><i class="ti ti-plus"></i></button>
+    <div class="bnav">
+      <div class="ni" onclick="nav('home')"><i class="ti ti-home"></i><span>Home</span></div>
+      <div class="ni act" onclick="nav('shipments')"><i class="ti ti-package"></i><span>Shipments</span></div>
+      <div class="ni" onclick="nav('documents')"><i class="ti ti-files"></i><span>Docs</span></div>
+      <div class="ni" onclick="nav('tracking')"><i class="ti ti-map-pin"></i><span>Track</span></div>
+      <div class="ni" onclick="nav('profile')"><i class="ti ti-user"></i><span>More</span></div>
+    </div>
+  </div>
+
+  <!-- SHIPMENT DETAIL MODAL -->
+  <div class="modal-bg" id="ship-detail-modal">
+    <div class="modal" style="max-height:480px;overflow-y:auto">
+      <div class="modal-handle"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <p style="font-size:14px;font-weight:700;color:var(--navy)" id="sd-id">SLC-2025-0318</p>
+        <div id="sd-status-chip"></div>
+      </div>
+      <div style="background:var(--navy);border-radius:14px;padding:11px;margin-bottom:10px">
+        <p style="font-size:13px;font-weight:700;color:#fff" id="sd-commodity"></p>
+        <p style="font-size:11px;color:rgba(255,255,255,.8)" id="sd-route"></p>
+        <p style="font-size:11px;color:rgba(255,255,255,.7)" id="sd-fwd"></p>
+      </div>
+      <div id="sd-rows" style="margin-bottom:10px"></div>
+      <div class="iot-row">
+        <div class="iot-chip"><div style="font-size:12px;font-weight:700;color:var(--navy)">24°C</div><div style="font-size:9px;color:var(--slate)">Temp</div></div>
+        <div class="iot-chip"><div style="font-size:12px;font-weight:700;color:var(--navy)">62%</div><div style="font-size:9px;color:var(--slate)">Humidity</div></div>
+        <div class="iot-chip"><div style="font-size:12px;font-weight:700;color:var(--green)">None</div><div style="font-size:9px;color:var(--slate)">Shock</div></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="tbtn" style="flex:1" onclick="nav('tracking');closeModal('ship-detail-modal')"><i class="ti ti-map-pin"></i>Track</button>
+        <button class="obtn" style="flex:1" onclick="closeModal('ship-detail-modal')"><i class="ti ti-x"></i>Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════ NEW SHIPMENT ══════ -->
+  <div class="pg" id="pg-newship">
+    <div class="hdr"><i class="ti ti-arrow-left hdr-back" onclick="nav('home')"></i><span class="hdr-ttl">New Shipment</span><span style="font-size:11px;color:var(--slate)" id="ns-step-lbl">Step 1/3</span></div>
+    <div style="padding:0 13px 6px;flex-shrink:0;background:var(--bg)">
+      <div class="prog-track"><div class="prog-fill" id="ns-prog" style="width:33%"></div></div>
+      <div class="step-ind" style="margin-top:6px;padding:0">
+        <div class="sdot" id="ns-d1" style="background:var(--navy);color:#fff">1</div>
+        <div class="sline" id="ns-l1"></div>
+        <div class="sdot" id="ns-d2" style="background:var(--border);color:var(--slate)">2</div>
+        <div class="sline" id="ns-l2"></div>
+        <div class="sdot" id="ns-d3" style="background:var(--border);color:var(--slate)">3</div>
+      </div>
+    </div>
+    <div class="scrl" id="ns-body">
+      <div id="ns-s1">
+        <p style="font-size:10px;font-weight:700;color:var(--navy);letter-spacing:1px;margin-bottom:7px">CARGO DETAILS</p>
+        <div class="card">
+          <label class="lbl" style="margin-top:0">Commodity Type</label>
+          <input class="inp" id="ns-commodity" placeholder="e.g. Batik Textile" value="Batik Textile" oninput="aiDetectHS()">
+          <label class="lbl">HS Code <span class="chip c-cyanline" id="ai-hs-chip" style="font-size:9px;margin-left:6px"><i class="ti ti-robot" style="font-size:9px"></i>AI Detected</span></label>
+          <input class="inp" id="ns-hs" value="5208.39">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div><label class="lbl">Weight (kg)</label><input class="inp" id="ns-weight" type="number" value="320" min="1"></div>
+            <div><label class="lbl">Volume (CBM)</label><input class="inp" id="ns-cbm" type="number" value="3.2" step="0.1" min="0.1"></div>
+          </div>
+          <label class="lbl">Number of Pallets</label>
+          <div class="stepper">
+            <div class="step-btn" onclick="adjustPallets(-1)">−</div>
+            <div class="step-val" id="pallet-val">1</div>
+            <div class="step-btn" onclick="adjustPallets(1)">+</div>
+          </div>
+          <label class="lbl">Number of Packages</label>
+          <div class="auto-field" id="package-auto-field">
+            <span id="package-val">6–8 cartons</span>
+            <div style="display:flex;align-items:center;gap:6px">
+              <span class="auto-badge"><i class="ti ti-sparkles" style="font-size:9px"></i>Auto</span>
+              <i class="ti ti-edit" style="font-size:13px;color:var(--slate);cursor:pointer" onclick="editPackages()"></i>
+            </div>
+          </div>
+          <p style="font-size:9px;color:var(--slate);margin-top:4px;line-height:1.4">Estimated based on standard pallet capacity (6–8 cartons per pallet). You can adjust manually if needed.</p>
+          <p id="reset-auto-link" style="font-size:10px;color:var(--cyan);font-weight:600;cursor:pointer;margin-top:3px;display:none" onclick="resetPackagesAuto()">Reset to Auto</p>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+            <span style="font-size:12px;color:var(--navy);font-weight:500">Dangerous Goods</span>
+            <div class="tgl" id="dg-tgl" style="background:var(--border)" onclick="toggleTgl('dg-tgl')"><div class="tgl-k"></div></div>
+          </div>
+          <div style="margin-top:9px">
+            <p style="font-size:11px;color:var(--navy);font-weight:500;margin-bottom:5px">Special Handling</p>
+            <div style="display:flex;flex-wrap:wrap;gap:6px" id="special-chips">
+              <span class="chip cm special" onclick="toggleSpecial(this)" data-v="Fragile">Fragile</span>
+              <span class="chip cm special" onclick="toggleSpecial(this)" data-v="Perishable">Perishable</span>
+              <span class="chip cm special" onclick="toggleSpecial(this)" data-v="Temp Control">Temp Control</span>
+            </div>
+          </div>
+        </div>
+        <p style="font-size:10px;font-weight:700;color:var(--navy);letter-spacing:1px;margin:10px 0 7px">SHIPMENT ROUTE</p>
+        <div class="card">
+          <label class="lbl" style="margin-top:0">Origin City</label>
+          <select class="inp" id="ns-origin">
+            <option>Surabaya, East Java</option><option>Jakarta, DKI Jakarta</option><option>Bandung, West Java</option><option>Semarang, Central Java</option><option>Denpasar, Bali</option><option>Medan, North Sumatra</option>
+          </select>
+          <label class="lbl">Destination Port</label>
+          <input class="inp" id="ns-dest" value="Port Klang, Malaysia">
+          <label class="lbl">Preferred Departure Date</label>
+          <div style="position:relative">
+            <input class="inp" type="date" id="ns-date" value="2025-06-18" onchange="updateDepartureDate()" style="padding-right:34px">
+            <i class="ti ti-calendar" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--cyan);font-size:15px;pointer-events:none"></i>
+          </div>
+          <p id="dep-helper" style="font-size:10px;color:var(--cyan);font-weight:500;margin-top:5px">Forwarder slots available within ±2 days of this date</p>
+          <label class="lbl">Estimated Arrival Date</label>
+          <div class="auto-field"><span id="arrival-date-val">22–23 June 2025</span><span class="auto-badge"><i class="ti ti-sparkles" style="font-size:9px"></i>Auto</span></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;margin:6px 0"><i class="ti ti-cloud-check" style="font-size:13px;color:var(--green)"></i><span style="font-size:11px;color:var(--green);font-weight:500">Draft saved</span></div>
+        <button class="tbtn" onclick="nsNext()">Continue to AI Match <i class="ti ti-arrow-right"></i></button>
+      </div>
+      <div id="ns-s2" style="display:none">
+        <p style="font-size:10px;font-weight:700;color:var(--navy);letter-spacing:1px;margin-bottom:7px">CUSTOMS DOCUMENTS</p>
+        <div style="background:var(--cyanBg);border:1px solid var(--cyan);border-radius:12px;padding:10px;margin-bottom:10px;font-size:11px;color:#005C73;font-weight:500"><i class="ti ti-circle-check"></i> CEISA 4.0 Connected · uCustoms Connected</div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <p style="font-size:12px;font-weight:700;color:var(--navy)">PEB — Export Declaration</p>
+            <span class="chip c-delivered" style="font-size:9px">Auto-Generated</span>
+          </div>
+          <div style="margin-top:8px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:10px;color:var(--slate)">Exporter</span><span style="font-size:10px;color:var(--navy)" id="doc-exporter">CV Batik Nusantara Indah</span></div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:10px;color:var(--slate)">Commodity</span><span style="font-size:10px;color:var(--navy)" id="doc-comm">Batik Textile</span></div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:10px;color:var(--slate)">HS Code</span><span style="font-size:10px;color:var(--navy)" id="doc-hs">5208.39</span></div>
+            <div style="display:flex;justify-content:space-between"><span style="font-size:10px;color:var(--slate)">Origin</span><span style="font-size:10px;color:var(--navy)">Indonesia (RCEP)</span></div>
+          </div>
+          <div style="font-size:9px;color:var(--slate);margin-top:7px;word-break:break-all">Hash: 0x7f3ad8c2e1b4f952...</div>
+          <button class="obtn" style="margin-top:8px;padding:7px;font-size:11px" onclick="showToast('Document reviewed and signed','info')"><i class="ti ti-pen"></i> Review &amp; Sign</button>
+        </div>
+        <div class="card" style="margin-top:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <p style="font-size:12px;font-weight:700;color:var(--navy)">Certificate of Origin</p>
+            <span class="chip c-pending" style="font-size:9px">Pending</span>
+          </div>
+          <p style="font-size:11px;color:var(--slate);margin-top:4px">ASEAN Form D / RCEP eligible</p>
+          <button class="tbtn" style="margin-top:8px;padding:8px;font-size:11px" onclick="generateCOO()"><i class="ti ti-file-plus"></i> Generate COO</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+          <div class="chip c-delivered" style="justify-content:center;padding:10px;cursor:pointer" onclick="showToast('Invoice already uploaded','info')"><i class="ti ti-file-check"></i> Invoice</div>
+          <div class="chip c-delivered" style="justify-content:center;padding:10px;cursor:pointer" onclick="showToast('Packing list ready','info')"><i class="ti ti-file-check"></i> Packing List</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;background:var(--greenBg);border-radius:12px;padding:10px;margin:10px 0">
+          <div style="width:44px;height:44px;border-radius:50%;border:5px solid var(--green);display:flex;align-items:center;justify-content:center;flex-shrink:0;background:#fff"><span style="font-size:10px;font-weight:700;color:var(--green)">LOW</span></div>
+          <div><p style="font-size:12px;font-weight:700;color:var(--navy)">Tariff Risk: LOW</p><p style="font-size:10px;color:var(--slate)">HS 5208.39 · 0% RCEP duty</p></div>
+        </div>
+        <button class="tbtn" onclick="nsNext()">Confirm &amp; Proceed to Booking <i class="ti ti-arrow-right"></i></button>
+        <button class="obtn" style="margin-top:8px" onclick="nsBack()">Back</button>
+      </div>
+      <div id="ns-s3" style="display:none">
+        <p style="font-size:10px;font-weight:700;color:var(--navy);letter-spacing:1px;margin-bottom:7px">BOOKING SUMMARY</p>
+        <div class="card" id="booking-summary" style="border-radius:18px">
+          <p style="font-size:12px;color:var(--slate)">Shipment ID</p>
+          <p style="font-size:16px;font-weight:700;color:var(--navy)">SLC-2025-<span id="book-id">XXXX</span></p>
+          <div class="divl"></div>
+          <div id="book-summary-rows"></div>
+        </div>
+        <p style="font-size:10px;font-weight:700;color:var(--navy);letter-spacing:1px;margin:10px 0 7px">PAYMENT METHOD</p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+          <span class="chip c-navy pay-method" onclick="selectPay(this)" style="cursor:pointer">Bank Transfer</span>
+          <span class="chip cm pay-method" onclick="selectPay(this)" style="cursor:pointer">Virtual Account</span>
+          <span class="chip cm pay-method" onclick="selectPay(this)" style="cursor:pointer">Credit Card</span>
+        </div>
+        <div class="card">
+          <div id="charge-rows"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:7px;margin:10px 0">
+          <div class="tgl" id="terms-tgl" style="background:var(--border)" onclick="toggleTgl('terms-tgl')"><div class="tgl-k"></div></div>
+          <p style="font-size:11px;color:var(--slate)">I agree to Smart LCL Terms &amp; Carrier Conditions</p>
+        </div>
+        <button class="cbtn" onclick="confirmBook()"><i class="ti ti-lock"></i> Confirm &amp; Book Shipment</button>
+        <button class="tertbtn" style="width:100%;text-align:center;margin-top:6px" onclick="showToast('Draft saved!','info')">Save as Draft</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════ AI MATCH ══════ -->
+  <div class="pg" id="pg-aimatch">
+    <div class="hdr"><i class="ti ti-arrow-left hdr-back" onclick="nav('home')"></i><span class="hdr-ttl">AI Match Results</span></div>
+    <div style="padding:0 13px 6px;flex-shrink:0;background:var(--bg)">
+      <p style="font-size:11px;color:var(--slate)">Found 3 forwarders in 0.8 seconds</p>
+      <div style="display:flex;gap:6px;margin-top:7px;overflow-x:auto;scrollbar-width:none">
+        <div class="ftab act" onclick="sortFwds(this,'best')">Best Match</div>
+        <div class="ftab" onclick="sortFwds(this,'price')">Lowest Price</div>
+        <div class="ftab" onclick="sortFwds(this,'fast')">Fastest</div>
+      </div>
+    </div>
+    <div class="scrl" style="padding-top:8px" id="fwd-list"></div>
+  </div>
+
+  <!-- ══════ TRACKING ══════ -->
+  <div class="pg" id="pg-tracking">
+    <div class="hdr"><i class="ti ti-arrow-left hdr-back" onclick="nav('home')"></i><span class="hdr-ttl">Live Tracking</span><span class="chip c-pending" style="font-size:9px"><i class="ti ti-circle-filled" style="font-size:7px"></i>LIVE</span></div>
+    <div class="map-area">
+      <svg width="340" height="190" viewBox="0 0 340 190">
+        <rect width="340" height="190" fill="#EAF0FF"/>
+        <path d="M30,145 Q85,60 165,92 Q245,124 312,68" stroke="#00D4FF" stroke-width="3" fill="none" stroke-dasharray="8,5"/>
+        <circle cx="30" cy="145" r="7" fill="#0D2B4E"/>
+        <circle cx="312" cy="68" r="7" fill="#2ECC71"/>
+        <circle id="ship-dot" cx="210" cy="108" r="10" fill="#FF6B6B"/>
+        <circle id="ship-ring" cx="210" cy="108" r="17" fill="#FF6B6B" opacity="0.2"/>
+        <text x="18" y="160" fill="#0D2B4E" font-size="9" font-weight="700">Surabaya</text>
+        <text x="278" y="62" fill="#0D2B4E" font-size="9" font-weight="700">Port Klang</text>
+      </svg>
+      <div style="position:absolute;top:9px;left:13px">
+        <select style="background:#fff;border:1px solid var(--cyan);border-radius:20px;color:var(--navy);font-size:10px;padding:3px 10px;outline:none;font-weight:600;box-shadow:0 4px 12px rgba(13,43,78,0.1)" onchange="switchTracking(this.value)">
+          <option value="0318">SLC-0318</option>
+          <option value="0315">SLC-0315</option>
+          <option value="0311">SLC-0311</option>
+        </select>
+      </div>
+    </div>
+    <div class="scrl" style="padding-top:10px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:7px">
+        <div>
+          <p style="font-size:13px;font-weight:700;color:var(--navy)" id="trk-title">Batik Textile · 3.2 CBM</p>
+          <div class="chip c-transit" style="margin-top:4px" id="trk-status"><i class="ti ti-circle-filled" style="font-size:7px"></i>In Transit — Near Johor Bahru</div>
+        </div>
+      </div>
+      <p style="font-size:10px;color:var(--slate);margin-bottom:9px" id="trk-update">Last GPS update: 8 mins ago</p>
+      <div class="card" style="margin-bottom:9px">
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--slate);margin-bottom:5px"><span id="trk-dep">Jun 14</span><span style="color:var(--coral)">●</span><span id="trk-eta">Jun 16</span></div>
+        <div class="prog-track"><div class="prog-fill" id="trk-prog" style="width:68%"></div></div>
+        <p style="font-size:10px;color:var(--slate);margin-top:5px" id="trk-loc">142 km from Port Klang</p>
+      </div>
+      <div class="iot-row">
+        <div class="iot-chip"><div style="font-size:12px;font-weight:700;color:var(--navy)" id="iot-temp">24°C</div><div style="font-size:9px;color:var(--slate)">Temp</div></div>
+        <div class="iot-chip"><div style="font-size:12px;font-weight:700;color:var(--navy)" id="iot-hum">62%</div><div style="font-size:9px;color:var(--slate)">Humidity</div></div>
+        <div class="iot-chip"><div style="font-size:12px;font-weight:700;color:var(--green)" id="iot-shock">None</div><div style="font-size:9px;color:var(--slate)">Shock</div></div>
+      </div>
+      <p style="font-size:11px;font-weight:700;color:var(--navy);margin:11px 0 7px">Event Log</p>
+      <div id="trk-timeline"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px">
+        <p style="font-size:11px;font-weight:700;color:var(--navy)">Alert Settings</p>
+        <div class="tgl" id="alert-tgl" style="background:var(--navy)" onclick="toggleTgl('alert-tgl')"><div class="tgl-k" style="left:18px"></div></div>
+      </div>
+      <button class="tbtn" onclick="showToast('Tracking link copied to clipboard','info')"><i class="ti ti-share"></i> Share Tracking Link</button>
+    </div>
+    <div class="bnav">
+      <div class="ni" onclick="nav('home')"><i class="ti ti-home"></i><span>Home</span></div>
+      <div class="ni" onclick="nav('shipments')"><i class="ti ti-package"></i><span>Shipments</span></div>
+      <div class="ni" onclick="nav('documents')"><i class="ti ti-files"></i><span>Docs</span></div>
+      <div class="ni act"><i class="ti ti-map-pin"></i><span>Track</span></div>
+      <div class="ni" onclick="nav('profile')"><i class="ti ti-user"></i><span>More</span></div>
+    </div>
+  </div>
+
+  <!-- ══════ DOCUMENTS ══════ -->
+  <div class="pg" id="pg-documents">
+    <div class="hdr"><span class="hdr-ttl">My Documents</span><i class="ti ti-search" style="font-size:18px;color:var(--navy);cursor:pointer" onclick="openSearch()"></i></div>
+    <div class="filter-tabs">
+      <div class="ftab act" onclick="filterDocs(this,'all')">All</div>
+      <div class="ftab" onclick="filterDocs(this,'export')">Export</div>
+      <div class="ftab" onclick="filterDocs(this,'import')">Import</div>
+      <div class="ftab" onclick="filterDocs(this,'cert')">Certs</div>
+    </div>
+    <div class="scrl" style="padding-top:8px">
+      <div style="background:var(--cyanBg);border:1px solid var(--cyan);border-radius:12px;padding:7px 11px;margin-bottom:9px;display:flex;align-items:center;gap:7px">
+        <i class="ti ti-lock" style="color:#005C73;font-size:15px"></i>
+        <span style="font-size:11px;color:#005C73;font-weight:500"><span id="doc-chain-count">12</span> documents anchored on blockchain today</span>
+      </div>
+      <div id="docs-list"></div>
+    </div>
+    <div class="bnav">
+      <div class="ni" onclick="nav('home')"><i class="ti ti-home"></i><span>Home</span></div>
+      <div class="ni" onclick="nav('shipments')"><i class="ti ti-package"></i><span>Shipments</span></div>
+      <div class="ni act"><i class="ti ti-files"></i><span>Docs</span></div>
+      <div class="ni" onclick="nav('tracking')"><i class="ti ti-map-pin"></i><span>Track</span></div>
+      <div class="ni" onclick="nav('profile')"><i class="ti ti-user"></i><span>More</span></div>
+    </div>
+  </div>
+
+  <!-- ══════ ANALYTICS ══════ -->
+  <div class="pg" id="pg-analytics">
+    <div class="hdr"><span class="hdr-ttl">My Analytics</span></div>
+    <div style="padding:0 13px 8px;flex-shrink:0;background:var(--bg)">
+      <div class="seg-tabs">
+        <div class="seg-tab" onclick="setAnalyticsTab(this,'month')">Month</div>
+        <div class="seg-tab" onclick="setAnalyticsTab(this,'q1')">Q1</div>
+        <div class="seg-tab act" id="seg-year" onclick="openYearPicker()">Year: <span id="year-display">2026</span> <i class="ti ti-chevron-down" style="font-size:11px;color:var(--cyan)"></i></div>
+      </div>
+    </div>
+    <div class="scrl">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:9px">
+        <div class="card" style="margin-bottom:0">
+          <div style="font-size:10px;color:var(--slate)">Total Shipments</div>
+          <div style="font-size:20px;font-weight:700;color:var(--navy)" id="an-ships">47</div>
+        </div>
+        <div class="card" style="margin-bottom:0">
+          <div style="font-size:10px;color:var(--slate)">Total CBM</div>
+          <div style="font-size:20px;font-weight:700;color:var(--navy)" id="an-cbm">183.4</div>
+        </div>
+        <div class="card" style="margin-bottom:0">
+          <div style="font-size:10px;color:var(--slate)">Total Spent</div>
+          <div style="font-size:15px;font-weight:700;color:var(--navy)" id="an-spent">MYR 9,450</div>
+        </div>
+        <div class="card" style="margin-bottom:0">
+          <div style="font-size:10px;color:var(--slate)">Avg /CBM</div>
+          <div style="font-size:15px;font-weight:700;color:var(--navy)" id="an-avg">MYR 51.6</div>
+        </div>
+      </div>
+      <div class="card">
+        <p style="font-size:11px;font-weight:700;color:var(--navy);margin-bottom:7px" id="an-chart-title">Monthly Shipment Volume — 2026</p>
+        <div class="bar-chart" id="an-chart"></div>
+        <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--slate)"><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span></div>
+      </div>
+      <div class="card" style="margin-top:8px">
+        <p style="font-size:11px;font-weight:700;color:var(--navy);margin-bottom:7px" id="an-donut-title">Commodity Breakdown — 2026</p>
+        <div id="an-donut-rows"></div>
+      </div>
+      <div class="card" style="margin-top:8px">
+        <p style="font-size:11px;font-weight:700;color:var(--navy);margin-bottom:5px" id="an-csr-title">Customs Success Rate — 2026</p>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="flex:1"><div class="prog-track" style="height:7px"><div style="height:100%;border-radius:3px;background:var(--green);width:98.2%"></div></div></div>
+          <span style="font-size:13px;font-weight:700;color:var(--green)" id="an-csr">98.2%</span>
+        </div>
+        <p style="font-size:10px;color:var(--slate);margin-top:4px">Avg clearance: 4.2 hrs</p>
+      </div>
+      <div class="card" style="margin-top:8px;border:1.5px solid var(--cyan)">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px">
+          <div class="ayu-small"><svg viewBox="0 0 100 100"><use href="#ayu-face"/></svg></div>
+          <span style="font-size:12px;font-weight:700;color:var(--navy)">AYU's Insight</span>
+        </div>
+        <p style="font-size:11px;color:var(--slate);line-height:1.5" id="an-insight">Ship in the first week of the month to access 12% lower rates based on your history.</p>
+      </div>
+      <div class="card" style="margin-top:8px;background:var(--greenBg);border-color:var(--green)">
+        <p style="font-size:11px;color:#1A7A41">Total savings vs market</p>
+        <p style="font-size:22px;font-weight:700;color:#1A7A41" id="an-saving">MYR 2,340</p>
+        <p style="font-size:10px;color:#1A7A41">Your cost 24.6% below ASEAN SME avg</p>
+      </div>
+      <button class="obtn" style="margin-top:10px" onclick="showToast('Analytics report downloaded','info')"><i class="ti ti-download"></i> Download Report</button>
+    </div>
+    <div class="bnav">
+      <div class="ni" onclick="nav('home')"><i class="ti ti-home"></i><span>Home</span></div>
+      <div class="ni" onclick="nav('shipments')"><i class="ti ti-package"></i><span>Shipments</span></div>
+      <div class="ni" onclick="nav('documents')"><i class="ti ti-files"></i><span>Docs</span></div>
+      <div class="ni" onclick="nav('tracking')"><i class="ti ti-map-pin"></i><span>Track</span></div>
+      <div class="ni act" onclick="nav('profile')"><i class="ti ti-user"></i><span>More</span></div>
+    </div>
+  </div>
+
+  <!-- YEAR PICKER MODAL -->
+  <div class="modal-bg" id="year-modal">
+    <div class="modal" style="max-height:420px;overflow-y:auto">
+      <div class="modal-handle"></div>
+      <p style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:6px;padding:0 4px">Select Year</p>
+      <div id="year-list"></div>
+      <button class="obtn" style="margin-top:10px" onclick="closeModal('year-modal')">Cancel</button>
+    </div>
+  </div>
+
+  <!-- ══════ NOTIFICATIONS ══════ -->
+  <div class="pg" id="pg-notifications">
+    <div class="hdr"><i class="ti ti-arrow-left hdr-back" onclick="nav('home')"></i><span class="hdr-ttl">Notifications</span><span style="font-size:11px;color:var(--cyan);font-weight:600;cursor:pointer" onclick="markAllRead()">Mark all read</span></div>
+    <div class="filter-tabs">
+      <div class="ftab act" onclick="filterNotifs(this,'all')">All</div>
+      <div class="ftab" onclick="filterNotifs(this,'ship')">Shipments</div>
+      <div class="ftab" onclick="filterNotifs(this,'customs')">Customs</div>
+      <div class="ftab" onclick="filterNotifs(this,'pay')">Payments</div>
+    </div>
+    <div class="scrl" style="padding-top:8px" id="notifs-list"></div>
+  </div>
+
+  <!-- ══════ CHAT (AYU) ══════ -->
+  <div class="pg" id="pg-chat">
+    <div class="hdr" style="align-items:center;box-shadow:0 4px 20px rgba(13,43,78,0.05)">
+      <i class="ti ti-arrow-left hdr-back" onclick="nav('home')"></i>
+      <div class="ayu-avatar" style="width:40px;height:40px"><svg viewBox="0 0 100 100"><use href="#ayu-face"/></svg></div>
+      <div style="flex:1">
+        <p style="font-size:14px;font-weight:700;color:var(--navy)">AYU</p>
+        <p style="font-size:10px;color:var(--slate)"><span style="color:var(--green)">●</span> Online · Smart LCL Assistant</p>
+      </div>
+      <span class="chip c-cyanline" style="font-size:9px">Powered by AI</span>
+    </div>
+    <div class="scrl" id="chat-msgs" style="padding-bottom:10px;background:var(--bg2)">
+      <div class="ayu-bubble-row">
+        <div class="ayu-small"><svg viewBox="0 0 100 100"><use href="#ayu-face"/></svg></div>
+        <div class="chat-ai">Hi Dika! 👋 I'm AYU, your Smart LCL assistant. How can I help you today?
+          <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:7px">
+            <span class="chip c-cyanline" style="cursor:pointer;font-size:10px" onclick="sendChatQ('Track my shipment SLC-0318')"><i class="ti ti-package" style="font-size:9px"></i> Track SLC-0318</span>
+            <span class="chip c-cyanline" style="cursor:pointer;font-size:10px" onclick="sendChatQ('Check customs status')"><i class="ti ti-file-check" style="font-size:9px"></i> Customs status</span>
+            <span class="chip c-cyanline" style="cursor:pointer;font-size:10px" onclick="sendChatQ('Get a quote')"><i class="ti ti-currency-dollar" style="font-size:9px"></i> Get a quote</span>
+            <span class="chip c-cyanline" style="cursor:pointer;font-size:10px" onclick="sendChatQ('Talk to human agent')"><i class="ti ti-user" style="font-size:9px"></i> Human agent</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="chat-in-bar">
+      <input class="chat-inp" id="chat-input" placeholder="Ask AYU anything..." onkeydown="if(event.key==='Enter')sendChat()">
+      <i class="ti ti-microphone" style="font-size:19px;color:var(--navy)"></i>
+      <div style="width:34px;height:34px;border-radius:50%;background:var(--coral);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0" onclick="sendChat()">
+        <i class="ti ti-send" style="font-size:15px;color:#fff"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════ PROFILE ══════ -->
+  <div class="pg" id="pg-profile">
+    <div class="hdr"><span class="hdr-ttl">Profile</span><i class="ti ti-edit" style="font-size:17px;color:var(--navy);cursor:pointer" onclick="openEditProfile()"></i></div>
+    <div class="scrl">
+      <div style="text-align:center;margin-bottom:14px">
+        <div style="width:62px;height:62px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:700;color:#fff;margin:0 auto;cursor:pointer" id="prof-av" onclick="openEditProfile()">DF</div>
+        <p style="font-size:16px;font-weight:700;color:var(--navy);margin-top:9px" id="prof-name">Dika Fernandika</p>
+        <p style="font-size:11px;color:var(--slate);margin-top:2px" id="prof-biz">CV Batik Nusantara Indah</p>
+        <span class="chip c-transit" style="margin-top:5px;display:inline-flex"><i class="ti ti-check" style="font-size:9px"></i>SME Exporter · Verified</span>
+      </div>
+      <div class="card" style="margin-bottom:9px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div><p style="font-size:10px;color:var(--slate)">NIB</p><p style="font-size:12px;color:var(--navy);font-weight:600">1234••••••</p></div>
+          <div><p style="font-size:10px;color:var(--slate)">Province</p><p style="font-size:12px;color:var(--navy);font-weight:600" id="prof-prov">East Java</p></div>
+          <div><p style="font-size:10px;color:var(--slate)">NPWP</p><p style="font-size:12px;color:var(--navy);font-weight:600">••••••••••</p></div>
+          <div><p style="font-size:10px;color:var(--slate)">Member Since</p><p style="font-size:12px;color:var(--navy);font-weight:600">Jan 2025</p></div>
+        </div>
+      </div>
+      <div class="psec">
+        <div class="psec-h">Account</div>
+        <div class="prow" onclick="openEditProfile()"><i class="ti ti-user"></i><span>Edit Profile</span><i class="ti ti-chevron-right" style="color:var(--slate);font-size:14px"></i></div>
+        <div class="prow" onclick="openChangePwd()"><i class="ti ti-lock"></i><span>Change Password</span><i class="ti ti-chevron-right" style="color:var(--slate);font-size:14px"></i></div>
+        <div class="prow"><i class="ti ti-fingerprint"></i><span>Biometric Login</span>
+          <div class="tgl" id="bio-tgl" style="background:var(--navy)" onclick="toggleTgl('bio-tgl')"><div class="tgl-k" style="left:18px"></div></div>
+        </div>
+        <div class="prow" onclick="openLangModal()"><i class="ti ti-language"></i><span>Language</span><span style="font-size:12px;color:var(--cyan);font-weight:600" id="lang-display">Bahasa ID</span></div>
+      </div>
+      <div class="psec">
+        <div class="psec-h">Documents</div>
+        <div class="prow"><i class="ti ti-file-check"></i><span>Auto-generate PEB</span>
+          <div class="tgl" id="peb-tgl" style="background:var(--navy)" onclick="toggleTgl('peb-tgl')"><div class="tgl-k" style="left:18px"></div></div>
+        </div>
+        <div class="prow" onclick="showToast('CEISA 4.0 connected and active','info')"><i class="ti ti-api"></i><span>CEISA 4.0 Status</span><span class="chip c-delivered" style="font-size:9px">Connected</span></div>
+      </div>
+      <div class="psec">
+        <div class="psec-h">Notifications</div>
+        <div class="prow"><i class="ti ti-bell"></i><span>Push Notifications</span>
+          <div class="tgl" id="push-tgl" style="background:var(--navy)" onclick="toggleTgl('push-tgl')"><div class="tgl-k" style="left:18px"></div></div>
+        </div>
+        <div class="prow"><i class="ti ti-mail"></i><span>Email Alerts</span>
+          <div class="tgl" id="email-tgl" style="background:var(--navy)" onclick="toggleTgl('email-tgl')"><div class="tgl-k" style="left:18px"></div></div>
+        </div>
+        <div class="prow"><i class="ti ti-brand-whatsapp"></i><span>WhatsApp Notifications</span>
+          <div class="tgl" id="wa-tgl" style="background:var(--border)" onclick="toggleTgl('wa-tgl')"><div class="tgl-k"></div></div>
+        </div>
+      </div>
+      <div class="psec">
+        <div class="psec-h">Support</div>
+        <div class="prow" onclick="nav('chat')"><i class="ti ti-message-circle"></i><span>Chat with AYU</span><i class="ti ti-chevron-right" style="color:var(--slate);font-size:14px"></i></div>
+        <div class="prow" onclick="openRateApp()"><i class="ti ti-star"></i><span>Rate the App</span><i class="ti ti-chevron-right" style="color:var(--slate);font-size:14px"></i></div>
+        <div class="prow" onclick="showToast('Bug report submitted. Thank you!','info')"><i class="ti ti-bug"></i><span>Report a Bug</span><i class="ti ti-chevron-right" style="color:var(--slate);font-size:14px"></i></div>
+      </div>
+      <div class="psec">
+        <div class="psec-h">Legal</div>
+        <div class="prow" onclick="showToast('Opening Privacy Policy...','info')"><i class="ti ti-shield"></i><span>Privacy Policy</span><i class="ti ti-external-link" style="color:var(--slate);font-size:13px"></i></div>
+        <div class="prow" onclick="showToast('Opening Terms of Service...','info')"><i class="ti ti-file-text"></i><span>Terms of Service</span><i class="ti ti-external-link" style="color:var(--slate);font-size:13px"></i></div>
+      </div>
+      <button onclick="doLogout()" style="background:transparent;border:none;color:var(--coral);font-size:14px;font-weight:700;width:100%;padding:13px;cursor:pointer">Logout</button>
+      <p style="text-align:center;font-size:10px;color:var(--slate);padding-bottom:14px">Smart LCL v1.0.0 · © 2025 SmartLCL Technologies</p>
+    </div>
+    <div class="bnav">
+      <div class="ni" onclick="nav('home')"><i class="ti ti-home"></i><span>Home</span></div>
+      <div class="ni" onclick="nav('shipments')"><i class="ti ti-package"></i><span>Shipments</span></div>
+      <div class="ni" onclick="nav('documents')"><i class="ti ti-files"></i><span>Docs</span></div>
+      <div class="ni" onclick="nav('tracking')"><i class="ti ti-map-pin"></i><span>Track</span></div>
+      <div class="ni act"><i class="ti ti-user"></i><span>More</span></div>
+    </div>
+  </div>
+
+  <!-- ══════ BOOKING SUCCESS ══════ -->
+  <div class="pg" id="pg-success" style="background:#fff">
+    <div class="succ-screen">
+      <div class="succ-ring"><i class="ti ti-check" style="font-size:44px;color:var(--cyan)"></i></div>
+      <div class="ayu-avatar" style="width:64px;height:64px;margin-top:-30px"><svg viewBox="0 0 100 100"><use href="#ayu-face"/></svg></div>
+      <p style="font-size:21px;font-weight:700;color:var(--navy)">Yay! Shipment Booked! 🎉</p>
+      <p style="font-size:15px;font-weight:700;color:var(--cyan)" id="succ-id">SLC-2025-0319</p>
+      <p style="font-size:11px;color:var(--slate);line-height:1.6;max-width:260px">Confirmed with <span id="succ-fwd">FWD-JKT-07</span>. IoT tracker assigned at depot check-in.</p>
+      <div style="display:flex;align-items:center;gap:4px;width:100%;justify-content:center;margin:6px 0">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px"><div style="width:22px;height:22px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center"><i class="ti ti-check" style="font-size:11px;color:#fff"></i></div><span style="font-size:8px;color:var(--green);font-weight:600">Booked</span></div>
+        <div style="flex:1;height:2px;background:var(--border);margin-bottom:14px"></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px"><div style="width:22px;height:22px;border-radius:50%;border:2px solid var(--border)"></div><span style="font-size:8px;color:var(--slate)">Depot</span></div>
+        <div style="flex:1;height:2px;background:var(--border);margin-bottom:14px"></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px"><div style="width:22px;height:22px;border-radius:50%;border:2px solid var(--border)"></div><span style="font-size:8px;color:var(--slate)">Transit</span></div>
+        <div style="flex:1;height:2px;background:var(--border);margin-bottom:14px"></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px"><div style="width:22px;height:22px;border-radius:50%;border:2px solid var(--border)"></div><span style="font-size:8px;color:var(--slate)">Delivered</span></div>
+      </div>
+      <button class="tbtn" onclick="nav('tracking')"><i class="ti ti-map-pin"></i>Track This Shipment</button>
+      <button class="obtn" style="margin-top:8px" onclick="showToast('Confirmation PDF downloaded','info')"><i class="ti ti-download"></i>Download Confirmation</button>
+      <button class="tertbtn" onclick="nav('home')">Back to Home</button>
+    </div>
+  </div>
+
+  <!-- MODALS -->
+  <div class="modal-bg" id="edit-profile-modal">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <p style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:12px">Edit Profile</p>
+      <label class="lbl" style="margin-top:0">Full Name</label>
+      <input class="inp" id="ep-name">
+      <label class="lbl">Business Name</label>
+      <input class="inp" id="ep-biz">
+      <label class="lbl">Province</label>
+      <select class="inp" id="ep-prov">
+        <option>East Java</option><option>West Java</option><option>Central Java</option><option>DKI Jakarta</option><option>Bali</option>
+      </select>
+      <label class="lbl">Avatar Initials</label>
+      <input class="inp" id="ep-av" maxlength="2" placeholder="e.g. DF" style="text-transform:uppercase">
+      <button class="tbtn" style="margin-top:12px" onclick="saveProfile()">Save Changes</button>
+      <button class="obtn" style="margin-top:8px" onclick="closeModal('edit-profile-modal')">Cancel</button>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="changepwd-modal">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <p style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:12px">Change Password</p>
+      <label class="lbl" style="margin-top:0">Current Password</label>
+      <input class="inp" type="password" id="cp-old" placeholder="••••••••">
+      <label class="lbl">New Password</label>
+      <input class="inp" type="password" id="cp-new" placeholder="Min 8 characters">
+      <label class="lbl">Confirm New Password</label>
+      <input class="inp" type="password" id="cp-conf" placeholder="Repeat new password">
+      <button class="tbtn" style="margin-top:12px" onclick="changePwd()">Update Password</button>
+      <button class="obtn" style="margin-top:8px" onclick="closeModal('changepwd-modal')">Cancel</button>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="lang-modal">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <p style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:12px">Select Language</p>
+      <div id="lang-opts">
+        <div class="prow" style="border:1px solid var(--border);border-radius:10px;margin-bottom:7px" onclick="setLang('Bahasa ID')"><span>Bahasa Indonesia</span></div>
+        <div class="prow" style="border:1px solid var(--border);border-radius:10px;margin-bottom:7px" onclick="setLang('English')"><span>English</span></div>
+        <div class="prow" style="border:1px solid var(--border);border-radius:10px" onclick="setLang('Melayu')"><span>Bahasa Melayu</span></div>
+      </div>
+      <button class="obtn" style="margin-top:12px" onclick="closeModal('lang-modal')">Cancel</button>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="rate-modal">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <p style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:4px">Rate Smart LCL</p>
+      <p style="font-size:11px;color:var(--slate);margin-bottom:10px">How's your experience so far?</p>
+      <div class="rate-stars" id="rate-stars">
+        <i class="ti ti-star rating-star" onclick="setRating(1)"></i>
+        <i class="ti ti-star rating-star" onclick="setRating(2)"></i>
+        <i class="ti ti-star rating-star" onclick="setRating(3)"></i>
+        <i class="ti ti-star rating-star" onclick="setRating(4)"></i>
+        <i class="ti ti-star rating-star" onclick="setRating(5)"></i>
+      </div>
+      <label class="lbl">Your feedback (optional)</label>
+      <textarea class="inp" id="rate-feedback" rows="3" placeholder="Tell us what you think..." style="resize:none"></textarea>
+      <button class="tbtn" style="margin-top:12px" onclick="submitRating()">Submit Rating</button>
+      <button class="obtn" style="margin-top:8px" onclick="closeModal('rate-modal')">Cancel</button>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="search-modal">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <p style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:10px">Search</p>
+      <input class="inp" id="search-inp" placeholder="Search shipments, documents..." oninput="doSearch(this.value)" autofocus>
+      <div id="search-results" style="margin-top:10px"></div>
+      <button class="obtn" style="margin-top:10px" onclick="closeModal('search-modal')">Close</button>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="fwd-modal">
+    <div class="modal" style="max-height:460px;overflow-y:auto">
+      <div class="modal-handle"></div>
+      <div id="fwd-modal-content"></div>
+      <button class="tbtn" style="margin-top:10px" id="fwd-select-btn">Select This Forwarder</button>
+      <button class="obtn" style="margin-top:8px" onclick="closeModal('fwd-modal')">Back</button>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const APP = {
+  currentScreen: 'splash',
+  user: {name:'Dika Fernandika', biz:'CV Batik Nusantara Indah', prov:'East Java', av:'DF'},
+  nsStep: 1,
+  regStep: 1,
+  obStep: 1,
+  selectedFwd: null,
+  notifCount: 3,
+  rating: 0,
+  pallets: 1,
+  packagesAuto: true,
+  selectedYear: 2026,
+  trackingData: {
+    '0318': {title:'Batik Textile · 3.2 CBM', status:'In Transit — Near Johor Bahru', dep:'Jun 14', eta:'Jun 16', loc:'142 km from Port Klang', prog:68, temp:'24°C', hum:'62%', shock:'None', events:[
+      {done:true, live:false, text:'Departed Cikarang depot', time:'Jun 14 09:12'},
+      {done:true, live:false, text:'Crossed Batam–Johor ferry', time:'Jun 14 23:45'},
+      {done:true, live:false, text:'Entered Malaysia customs zone', time:'Jun 15 11:30'},
+      {done:false, live:true, text:'In transit near Johor Bahru', time:'Jun 15 14:00'},
+      {done:false, live:false, text:'Expected Port Klang arrival', time:'Jun 16 ~10:00'}
+    ]},
+    '0315': {title:'Organic Coffee · 5.0 CBM', status:'Customs — Port Klang', dep:'Jun 10', eta:'Jun 11', loc:'At Port Klang customs', prog:90, temp:'18°C', hum:'55%', shock:'None', events:[
+      {done:true, live:false, text:'Departed Jakarta depot', time:'Jun 10 07:00'},
+      {done:true, live:false, text:'Arrived Port Klang', time:'Jun 11 09:30'},
+      {done:false, live:true, text:'Customs inspection in progress', time:'Jun 11 10:00'},
+      {done:false, live:false, text:'Customs release & delivery', time:'Jun 12 ~08:00'}
+    ]},
+    '0311': {title:'Handicrafts · 2.1 CBM', status:'Pending — Awaiting pickup', dep:'Jun 18', eta:'Jun 23', loc:'Awaiting depot check-in', prog:5, temp:'--', hum:'--', shock:'--', events:[
+      {done:false, live:false, text:'Pending depot check-in', time:'Jun 18 (scheduled)'},
+      {done:false, live:false, text:'Departure from Bandung', time:'Jun 18'},
+      {done:false, live:false, text:'Expected Port Klang arrival', time:'Jun 23'}
+    ]}
+  },
+  shipments: [
+    {id:'SLC-2025-0318', commodity:'Batik Textiles', cbm:'3.2', weight:'320 kg', status:'In Transit', route:'Surabaya → Port Klang', fwd:'FWD-JKT-07', eta:'Jun 14', cat:'In Transit', total:'MYR 504.32'},
+    {id:'SLC-2025-0315', commodity:'Organic Coffee', cbm:'5.0', weight:'480 kg', status:'Customs', route:'Jakarta → Port Klang', fwd:'FWD-SBY-02', eta:'Jun 11', cat:'Customs', total:'MYR 816.00'},
+    {id:'SLC-2025-0311', commodity:'Handicrafts', cbm:'2.1', weight:'190 kg', status:'Pending', route:'Bandung → Port Klang', fwd:'FWD-BDG-05', eta:'Jun 23', cat:'Pending', total:'MYR 341.00'},
+    {id:'SLC-2025-0302', commodity:'Food & Beverage', cbm:'6.5', weight:'610 kg', status:'Delivered', route:'Surabaya → Port Klang', fwd:'FWD-JKT-07', eta:'Jun 2', cat:'Delivered', total:'MYR 1,057.60'}
+  ],
+  docs: [
+    {name:'PEB — Export Declaration', ref:'SLC-2025-0318', date:'Jun 14, 2025', status:'Verified', cat:'export', color:'var(--cyanBg)', ic:'ti-file-text', icColor:'#005C73'},
+    {name:'Certificate of Origin (Form D)', ref:'SLC-2025-0318', date:'Jun 14, 2025', status:'Verified', cat:'cert', color:'var(--greenBg)', ic:'ti-certificate', icColor:'#1A7A41'},
+    {name:'Commercial Invoice', ref:'SLC-2025-0315', date:'Jun 12, 2025', status:'Verified', cat:'export', color:'var(--amberBg)', ic:'ti-receipt', icColor:'#8A5A00'},
+    {name:'Phytosanitary Certificate', ref:'SLC-2025-0311', date:'Due Jun 16', status:'Required', cat:'cert', color:'var(--coralBg)', ic:'ti-file-x', icColor:'#C73E3E'},
+    {name:'Bill of Lading', ref:'SLC-2025-0318', date:'Jun 14, 2025', status:'Pending', cat:'import', color:'var(--cyanBg)', ic:'ti-file-invoice', icColor:'#005C73'},
+    {name:'uCustoms Declaration', ref:'SLC-2025-0315', date:'Jun 12, 2025', status:'Verified', cat:'import', color:'var(--blueBg)', ic:'ti-file-description', icColor:'#0D2B4E'}
+  ],
+  notifs: [
+    {id:1, title:'SLC-0318 departed Cikarang depot', desc:'Your shipment is on the way to Port Klang', time:'Jun 14, 09:12', cat:'ship', color:'#2ECC71', ic:'ti-ship', read:false},
+    {id:2, title:'AYU Match: 3 shipments ready', desc:'Best forwarders found for your cargo', time:'Jun 14, 08:45', cat:'ship', color:'#00D4FF', ic:'ti-robot', read:false, ayu:true},
+    {id:3, title:'SLC-0311: Missing certificate', desc:'Phytosanitary cert required before Jun 16', time:'Jun 14, 07:00', cat:'customs', color:'#FFB84D', ic:'ti-alert-triangle', read:false},
+    {id:4, title:'PEB for SLC-0315 approved', desc:'CEISA 4.0 verification complete', time:'Jun 13, 14:30', cat:'customs', color:'#00D4FF', ic:'ti-file-check', read:true},
+    {id:5, title:'Payment confirmed MYR 504.32', desc:'SLC-0319 booking confirmed', time:'Jun 13, 11:22', cat:'pay', color:'#2ECC71', ic:'ti-credit-card', read:true}
+  ],
+  forwarders: [
+    {id:'JKT07', name:'FWD-JKT-07 — Cikarang Logistics', stars:'4.8', trips:342, rate:157.60, fill:91, dep:'Jun 18', transit:'4–5 days', badge:'BEST MATCH', best:true, rank:1, priceRank:1, fastRank:1},
+    {id:'SBY02', name:'FWD-SBY-02 — Surabaya Depot', stars:'4.6', trips:218, rate:163.20, fill:87, dep:'Jun 19', transit:'5 days', badge:'AVAILABLE', best:false, rank:2, priceRank:2, fastRank:2},
+    {id:'BDG05', name:'FWD-BDG-05 — Bandung Hub', stars:'4.4', trips:156, rate:171.00, fill:79, dep:'Jun 21', transit:'5–6 days', badge:'AVAILABLE', best:false, rank:3, priceRank:3, fastRank:3}
+  ],
+  analyticsPeriods: {
+    2026: {ships:47, cbm:183.4, spent:'MYR 9,450', avg:'MYR 51.6', bars:[35,50,65,80,60,100], saving:'MYR 2,340', insight:"Ship in the first week of the month to access 12% lower rates based on your history."},
+    2025: {ships:38, cbm:151.2, spent:'MYR 7,820', avg:'MYR 53.1', bars:[40,55,70,60,75,85], saving:'MYR 1,910', insight:"2025 was your best growth year yet — exports increased 28% versus 2024."},
+    2024: {ships:29, cbm:112.6, spent:'MYR 6,040', avg:'MYR 55.4', bars:[30,45,55,50,65,70], saving:'MYR 1,240', insight:"Your average cost per CBM dropped steadily through 2024 as you used more consolidated slots."},
+    2023: {ships:21, cbm:84.3, spent:'MYR 4,580', avg:'MYR 57.9', bars:[25,35,45,40,55,60], saving:'MYR 760', insight:"2023 was your first full year on the platform — great consistency in shipment frequency."},
+    2022: {ships:14, cbm:58.0, spent:'MYR 3,120', avg:'MYR 60.2', bars:[15,25,35,30,40,50], saving:'MYR 410', insight:"Early days! Shipment volumes were smaller but steadily increasing month over month."},
+    2021: {ships:8, cbm:32.5, spent:'MYR 1,840', avg:'MYR 63.0', bars:[10,15,20,18,25,30], saving:'MYR 180', insight:"Your very first shipments — thanks for being an early Smart LCL exporter!"},
+    2020: {ships:3, cbm:11.2, spent:'MYR 690', avg:'MYR 65.5', bars:[5,8,10,8,12,15], saving:'MYR 60', insight:"No data yet from before your onboarding — this reflects pilot test shipments only."}
+  }
+};
+
+const screens = ['splash','onboard','login','register','home','shipments','newship','aimatch','tracking','documents','analytics','notifications','chat','profile','success'];
+
+function nav(screen) {
+  screens.forEach(s => {
+    const el = $('pg-'+s);
+    if(el) { el.classList.remove('on'); }
+  });
+  const target = $('pg-'+screen);
+  if(target) { target.classList.add('on'); target.scrollTop = 0; }
+  APP.currentScreen = screen;
+  document.querySelectorAll('.sn-btn').forEach(b => b.classList.remove('act'));
+  document.querySelectorAll('.sn-btn').forEach(b => { if(b.dataset.screen === screen) b.classList.add('act'); });
+  if(screen === 'shipments') renderShips('all');
+  if(screen === 'documents') renderDocs('all');
+  if(screen === 'notifications') renderNotifs('all');
+  if(screen === 'aimatch') renderFwds(APP.forwarders);
+  if(screen === 'analytics') renderAnalytics(APP.selectedYear);
+  if(screen === 'home') renderHomeShips();
+  if(screen === 'tracking') renderTracking('0318');
+  if(screen === 'newship') { APP.nsStep = 1; updateNsStep(); populateBookingSummary(); }
+  if(screen === 'onboard') { APP.obStep = 1; updateOnboard(); }
+}
+
+function buildNav() {
+  const nav = $('scr-nav');
+  const labels = {splash:'Splash',onboard:'Onboard',login:'Login',register:'Register',home:'Home',shipments:'Shipments',newship:'New Ship',aimatch:'AI Match',tracking:'Tracking',documents:'Documents',analytics:'Analytics',notifications:'Notifs',chat:'AYU Chat',profile:'Profile',success:'Success'};
+  screens.forEach(s => {
+    const b = document.createElement('button');
+    b.className = 'sn-btn';
+    b.textContent = labels[s];
+    b.dataset.screen = s;
+    b.onclick = () => nav(s);
+    nav.appendChild(b);
+  });
+  $('scr-nav').querySelector('[data-screen="splash"]').classList.add('act');
+}
+
+function showToast(msg, type='info') {
+  const t = $('toast-global');
+  $('toast-msg').textContent = msg;
+  t.className = 'toast show';
+  if(type==='warn') t.className='toast show warn';
+  if(type==='err') t.className='toast show err';
+  setTimeout(()=>{ t.className='toast'; }, 2800);
+}
+
+function openModal(id) { $(id).classList.add('open'); }
+function closeModal(id) { $(id).classList.remove('open'); }
+
+function togglePass() {
+  const inp = $('login-pass');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
+function doLogin() {
+  const email = $('login-email').value.trim();
+  const pass = $('login-pass').value.trim();
+  if(!email || !pass) { showToast('Please fill in all fields','err'); return; }
+  showToast('Login successful!','info');
+  setTimeout(()=>nav('home'), 700);
+}
+
+function doLogout() {
+  showToast('Logged out successfully');
+  setTimeout(()=>nav('login'), 700);
+}
+
+function toggleTgl(id) {
+  const t = $(id);
+  const k = t.querySelector('.tgl-k');
+  const isOn = k.style.left === '18px';
+  if(isOn) { k.style.left='2px'; t.style.background='var(--border)'; }
+  else { k.style.left='18px'; t.style.background='var(--navy)'; }
+}
+
+// ===== ONBOARDING =====
+function updateOnboard() {
+  ['ob-1','ob-2','ob-3'].forEach((id,i)=>{ $(id).style.display = (i+1===APP.obStep) ? 'flex' : 'none'; });
+  const dots = $('ob-dots').children;
+  for(let i=0;i<3;i++){ dots[i].style.background = (i+1===APP.obStep) ? 'var(--navy)' : 'var(--border)'; }
+  $('ob-next-btn').innerHTML = APP.obStep === 3 ? 'Get Started' : 'Next <i class="ti ti-arrow-right"></i>';
+}
+function obNext() {
+  if(APP.obStep < 3) { APP.obStep++; updateOnboard(); }
+  else { nav('login'); }
+}
+
+function selectBizType(el) {
+  document.querySelectorAll('.biztype').forEach(e => { e.className='chip cm biztype'; });
+  el.className='chip c-navy biztype';
+}
+
+function uploadDoc(cardId, docName) {
+  const card = $(cardId);
+  card.innerHTML = `<i class="ti ti-check" style="font-size:22px;color:var(--green)"></i><p style="font-size:12px;color:var(--green);margin-top:5px;font-weight:600">${docName} uploaded</p>`;
+  card.style.border = '2px dashed var(--green)';
+  showToast(`${docName} uploaded successfully`);
+}
+
+function regNext() {
+  if(APP.regStep === 1) {
+    if(!$('r-name').value || !$('r-email').value) { showToast('Please fill required fields','err'); return; }
+    APP.user.name = $('r-name').value;
+    APP.user.biz = $('r-biz').value;
+    APP.user.prov = $('r-prov').value;
+    APP.user.av = $('r-name').value.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    APP.regStep = 2;
+  } else if(APP.regStep === 2) {
+    APP.regStep = 3;
+  }
+  updateRegStep();
+}
+function regBack() { if(APP.regStep > 1) { APP.regStep--; updateRegStep(); } }
+function updateRegStep() {
+  ['reg-s1','reg-s2','reg-s3'].forEach((id,i) => { $(id).style.display = (i+1 === APP.regStep) ? 'block' : 'none'; });
+  const pcts = [33, 66, 100];
+  $('reg-prog').style.width = pcts[APP.regStep-1] + '%';
+  ['sd1','sd2','sd3'].forEach((id,i) => {
+    const el = $(id);
+    if(i+1 < APP.regStep) { el.style.background='var(--green)'; el.style.color='#fff'; }
+    else if(i+1 === APP.regStep) { el.style.background='var(--navy)'; el.style.color='#fff'; }
+    else { el.style.background='var(--border)'; el.style.color='var(--slate)'; }
+  });
+}
+function finishReg() { updateProfileDisplay(); nav('home'); }
+
+// ===== NEW SHIPMENT =====
+function nsNext() {
+  if(APP.nsStep < 3) {
+    APP.nsStep++;
+    if(APP.nsStep === 2) updateDocFields();
+    if(APP.nsStep === 3) populateBookingSummary();
+    updateNsStep();
+  }
+}
+function nsBack() { if(APP.nsStep > 1) { APP.nsStep--; updateNsStep(); } }
+function updateNsStep() {
+  ['ns-s1','ns-s2','ns-s3'].forEach((id,i) => { $(id).style.display = (i+1===APP.nsStep)?'block':'none'; });
+  const pcts = [33,66,100];
+  $('ns-prog').style.width = pcts[APP.nsStep-1]+'%';
+  $('ns-step-lbl').textContent = `Step ${APP.nsStep}/3`;
+  ['ns-d1','ns-d2','ns-d3'].forEach((id,i) => {
+    const el = $(id);
+    if(i+1<APP.nsStep){el.style.background='var(--green)';el.style.color='#fff';}
+    else if(i+1===APP.nsStep){el.style.background='var(--navy)';el.style.color='#fff';}
+    else{el.style.background='var(--border)';el.style.color='var(--slate)';}
+  });
+}
+
+function adjustPallets(delta) {
+  APP.pallets = Math.max(1, APP.pallets + delta);
+  $('pallet-val').textContent = APP.pallets;
+  if(APP.packagesAuto) updatePackagesFromPallets();
+}
+function updatePackagesFromPallets() {
+  const lo = APP.pallets*6, hi = APP.pallets*8;
+  $('package-val').textContent = `${lo}–${hi} cartons`;
+}
+function editPackages() {
+  if(!APP.packagesAuto) return;
+  APP.packagesAuto = false;
+  const field = $('package-auto-field');
+  const current = $('package-val').textContent;
+  field.style.background = '#fff';
+  field.style.border = '1px solid var(--cyan)';
+  field.innerHTML = `<input class="inp" style="border:none;padding:0" id="package-manual-inp" value="${current}"><i class="ti ti-check" style="font-size:14px;color:var(--green);cursor:pointer;margin-left:6px" onclick="confirmManualPackages()"></i>`;
+  $('reset-auto-link').style.display = 'block';
+}
+function confirmManualPackages() {
+  const val = $('package-manual-inp').value;
+  const field = $('package-auto-field');
+  field.style.background = 'var(--bg2)';
+  field.style.border = '1px solid var(--border)';
+  field.innerHTML = `<span id="package-val">${val}</span><div style="display:flex;align-items:center;gap:6px"><span class="auto-badge" style="background:var(--amberBg);color:#8A5A00"><i class="ti ti-edit" style="font-size:9px"></i>Manual</span><i class="ti ti-edit" style="font-size:13px;color:var(--slate);cursor:pointer" onclick="editPackages()"></i></div>`;
+}
+function resetPackagesAuto() {
+  APP.packagesAuto = true;
+  const field = $('package-auto-field');
+  field.style.background = 'var(--bg2)';
+  field.style.border = '1px solid var(--border)';
+  field.innerHTML = `<span id="package-val"></span><div style="display:flex;align-items:center;gap:6px"><span class="auto-badge"><i class="ti ti-sparkles" style="font-size:9px"></i>Auto</span><i class="ti ti-edit" style="font-size:13px;color:var(--slate);cursor:pointer" onclick="editPackages()"></i></div>`;
+  updatePackagesFromPallets();
+  $('reset-auto-link').style.display = 'none';
+  showToast('Reset to automatic calculation');
+}
+
+function updateDepartureDate() {
+  const val = $('ns-date').value;
+  if(!val) return;
+  const d = new Date(val+'T00:00:00');
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const dateStr = `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+  $('dep-helper').textContent = `Forwarder slots available within ±2 days of ${dateStr}`;
+  const arrival = new Date(d);
+  arrival.setDate(arrival.getDate()+4);
+  const arrival2 = new Date(d);
+  arrival2.setDate(arrival2.getDate()+5);
+  $('arrival-date-val').textContent = `${arrival.getDate()}–${arrival2.getDate()} ${months[arrival2.getMonth()]} ${arrival2.getFullYear()}`;
+}
+
+function updateDocFields() {
+  const c = $('ns-commodity'); const h = $('ns-hs');
+  if(c && h) {
+    $('doc-comm').textContent = c.value;
+    $('doc-hs').textContent = h.value;
+    $('doc-exporter').textContent = APP.user.biz || 'CV Batik Nusantara Indah';
+  }
+}
+
+function aiDetectHS() {
+  const map = {'batik':'5208.39','coffee':'0901.11','handicraft':'6304.99','furniture':'9403.60','food':'2106.90','textile':'5208.39','garment':'6211.42','ceramic':'6912.00','leather':'4202.12'};
+  const v = ($('ns-commodity').value||'').toLowerCase();
+  for(const k in map) { if(v.includes(k)) { $('ns-hs').value=map[k]; return; } }
+}
+
+function toggleSpecial(el) {
+  const on = el.classList.contains('c-navy');
+  el.className = on ? 'chip cm special' : 'chip c-navy special';
+}
+
+function generateCOO() {
+  showToast('Certificate of Origin generated!');
+  const card = document.querySelector('#ns-s2 .card:nth-child(3)');
+  if(card) { const chip = card.querySelector('.chip'); if(chip){chip.className='chip c-delivered';chip.textContent='Generated';} }
+}
+
+function populateBookingSummary() {
+  const commodity = ($('ns-commodity')&&$('ns-commodity').value)||'Batik Textile';
+  const cbm = ($('ns-cbm')&&$('ns-cbm').value)||'3.2';
+  const weight = ($('ns-weight')&&$('ns-weight').value)||'320';
+  const origin = ($('ns-origin')&&$('ns-origin').options[$('ns-origin').selectedIndex].text)||'Surabaya';
+  const fwd = APP.selectedFwd || APP.forwarders[0];
+  const freight = (parseFloat(cbm)*fwd.rate).toFixed(2);
+  const docFee = 25.00;
+  const platFee = (parseFloat(freight)*0.015).toFixed(2);
+  const total = (parseFloat(freight)+docFee+parseFloat(platFee)).toFixed(2);
+  $('book-id').textContent = Math.floor(Math.random()*9000+1000);
+  $('book-summary-rows').innerHTML = `
+    <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:10px;color:var(--slate)">Commodity</span><span style="font-size:11px;color:var(--navy);font-weight:500">${commodity} · ${cbm} CBM · ${weight} kg</span></div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:10px;color:var(--slate)">Route</span><span style="font-size:11px;color:var(--navy);font-weight:500">${origin.split(',')[0]} → Port Klang</span></div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:10px;color:var(--slate)">Forwarder</span><span style="font-size:11px;color:var(--navy);font-weight:500">${fwd.id}</span></div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:10px;color:var(--slate)">Rate</span><span style="font-size:11px;color:var(--navy);font-weight:700">MYR ${fwd.rate}/CBM</span></div>`;
+  $('charge-rows').innerHTML = `
+    <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:11px;color:var(--slate)">Freight (${cbm} CBM × MYR ${fwd.rate})</span><span style="font-size:11px;color:var(--navy)">MYR ${freight}</span></div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:11px;color:var(--slate)">Document fee</span><span style="font-size:11px;color:var(--navy)">MYR ${docFee.toFixed(2)}</span></div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:11px;color:var(--slate)">Platform fee (1.5%)</span><span style="font-size:11px;color:var(--navy)">MYR ${platFee}</span></div>
+    <div style="height:1px;background:var(--border);margin:6px 0"></div>
+    <div style="display:flex;justify-content:space-between"><span style="font-size:13px;font-weight:700;color:var(--navy)">Total</span><span style="font-size:14px;font-weight:700;color:var(--coral)">MYR ${total}</span></div>`;
+}
+
+function selectPay(el) {
+  document.querySelectorAll('.pay-method').forEach(e=>e.className='chip cm pay-method');
+  el.className='chip c-navy pay-method';
+}
+
+function confirmBook() {
+  const termsOn = $('terms-tgl').querySelector('.tgl-k').style.left === '18px';
+  if(!termsOn) { showToast('Please agree to terms first','warn'); return; }
+  const fwd = APP.selectedFwd || APP.forwarders[0];
+  const id = $('book-id').textContent;
+  $('succ-id').textContent = 'SLC-2025-'+id;
+  $('succ-fwd').textContent = fwd.id;
+  const newShip = {id:'SLC-2025-'+id, commodity:$('ns-commodity').value||'Batik Textile', cbm:$('ns-cbm').value||'3.2', weight:($('ns-weight').value||'320')+' kg', status:'Pending', route:'→ Port Klang', fwd:fwd.id, eta:'TBD', cat:'Pending', total:'MYR 0'};
+  APP.shipments.unshift(newShip);
+  APP.notifs.unshift({id:Date.now(),title:`${newShip.id} booking confirmed`,desc:`${newShip.commodity} · ${newShip.cbm} CBM`,time:'Just now',cat:'pay',color:'#2ECC71',ic:'ti-check',read:false});
+  APP.notifCount++;
+  nav('success');
+}
+
+function renderHomeShips() {
+  const container = $('home-ships');
+  if(!container) return;
+  const active = APP.shipments.filter(s=>s.cat!=='Delivered').slice(0,2);
+  container.innerHTML = active.map(s=>`
+    <div class="ship-card" onclick="openShipDetail('${s.id}')">
+      <div style="display:flex;justify-content:space-between">
+        <div><div style="font-size:13px;font-weight:700;color:var(--navy)">${s.id}</div><div style="font-size:11px;color:var(--slate)">${s.commodity} · ${s.cbm} CBM</div><div style="font-size:11px;color:var(--slate)">${s.route}</div></div>
+        <div class="chip ${statusChip(s.cat)}">${s.status}</div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:7px">
+        <span style="font-size:10px;color:var(--slate)">ETA ${s.eta}</span>
+        ${s.cat==='In Transit'?'<div style="display:flex;align-items:center;gap:4px"><div style="width:6px;height:6px;border-radius:50%;background:var(--green)"></div><span style="font-size:9px;color:var(--green);font-weight:600">LIVE</span></div>':''}
+      </div>
+    </div>`).join('');
+}
+
+function statusChip(cat) {
+  const m = {'In Transit':'c-transit','Customs':'c-customs','Pending':'c-pending','Delivered':'c-delivered','Booked':'c-booked'};
+  return m[cat]||'cm';
+}
+
+function renderShips(filter) {
+  const list = $('ships-list'); if(!list) return;
+  const ships = filter==='all' ? APP.shipments : APP.shipments.filter(s=>s.cat===filter);
+  if(!ships.length){list.innerHTML='<div style="text-align:center;padding:40px 0;color:var(--slate)"><i class="ti ti-package" style="font-size:36px;display:block;margin-bottom:8px"></i>No shipments found</div>';return;}
+  list.innerHTML = ships.map(s=>`
+    <div class="ship-card" onclick="openShipDetail('${s.id}')">
+      <div style="display:flex;justify-content:space-between">
+        <div><div style="font-size:13px;font-weight:700;color:var(--navy)">${s.id}</div><div style="font-size:11px;color:var(--slate)">${s.commodity} · ${s.cbm} CBM · ${s.weight}</div><div style="font-size:11px;color:var(--slate)">${s.route}</div></div>
+        <div class="chip ${statusChip(s.cat)}">${s.status}</div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:7px">
+        <span style="font-size:10px;color:var(--slate)">ETA ${s.eta} · ${s.fwd}</span>
+        ${s.cat==='In Transit'?'<div style="display:flex;align-items:center;gap:3px"><div style="width:6px;height:6px;border-radius:50%;background:var(--green)"></div><span style="font-size:9px;color:var(--green);font-weight:600">LIVE GPS</span></div>':''}
+      </div>
+    </div>`).join('');
+}
+
+function filterShips(el, filter) {
+  document.querySelectorAll('#pg-shipments .ftab').forEach(e=>e.classList.remove('act'));
+  el.classList.add('act');
+  renderShips(filter);
+}
+
+function openShipDetail(id) {
+  const s = APP.shipments.find(x=>x.id===id);
+  if(!s) return;
+  $('sd-id').textContent = s.id;
+  $('sd-status-chip').innerHTML = `<div class="chip ${statusChip(s.cat)}">${s.status}</div>`;
+  $('sd-commodity').textContent = `${s.commodity} · ${s.cbm} CBM · ${s.weight}`;
+  $('sd-route').textContent = s.route;
+  $('sd-fwd').textContent = `Forwarder: ${s.fwd}`;
+  $('sd-rows').innerHTML = `
+    <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:10px;color:var(--slate)">ETA</span><span style="font-size:11px;color:var(--navy);font-weight:500">${s.eta}</span></div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:10px;color:var(--slate)">Total Paid</span><span style="font-size:11px;color:var(--navy);font-weight:700">${s.total}</span></div>
+    <div style="display:flex;justify-content:space-between"><span style="font-size:10px;color:var(--slate)">Route</span><span style="font-size:11px;color:var(--navy);font-weight:500">${s.route}</span></div>`;
+  openModal('ship-detail-modal');
+}
+
+function renderDocs(filter) {
+  const list = $('docs-list'); if(!list) return;
+  const docs = filter==='all' ? APP.docs : APP.docs.filter(d=>d.cat===filter);
+  if(!docs.length){list.innerHTML='<div style="text-align:center;padding:40px 0;color:var(--slate)"><i class="ti ti-file" style="font-size:36px;display:block;margin-bottom:8px"></i>No documents found</div>';return;}
+  list.innerHTML = docs.map(d=>{
+    const sc = d.status==='Verified'?'c-delivered':d.status==='Pending'?'c-pending':d.status==='Required'?'c-pending':'cm';
+    return `<div class="doc-card">
+      <div class="doc-ic" style="background:${d.color}"><i class="ti ${d.ic}" style="font-size:17px;color:${d.icColor}"></i></div>
+      <div style="flex:1">
+        <div style="font-size:12px;font-weight:700;color:var(--navy)">${d.name}</div>
+        <div style="font-size:10px;color:var(--slate)">${d.ref} · ${d.date}</div>
+        <div class="chip ${sc}" style="margin-top:3px;font-size:9px">${d.status}</div>
+      </div>
+      <div style="display:flex;gap:9px">
+        <i class="ti ti-eye" style="font-size:15px;color:var(--slate);cursor:pointer" onclick="showToast('Opening ${d.name}...','info')"></i>
+        <i class="ti ti-download" style="font-size:15px;color:var(--slate);cursor:pointer" onclick="showToast('Downloading ${d.name}...','info')"></i>
+        <i class="ti ti-share" style="font-size:15px;color:var(--slate);cursor:pointer" onclick="showToast('Sharing link copied','info')"></i>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterDocs(el, filter) {
+  document.querySelectorAll('#pg-documents .ftab').forEach(e=>e.classList.remove('act'));
+  el.classList.add('act');
+  renderDocs(filter);
+}
+
+function renderNotifs(filter) {
+  const list = $('notifs-list'); if(!list) return;
+  const notifs = filter==='all'?APP.notifs:APP.notifs.filter(n=>n.cat===filter);
+  list.innerHTML = notifs.map(n=>`
+    <div class="ncard" style="border-left-color:${n.color};${n.read?'':'background:#FAFCFF'}" onclick="readNotif(${n.id})">
+      <div style="width:29px;height:29px;border-radius:9px;background:${n.color}22;display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative">
+        <i class="ti ${n.ic}" style="font-size:15px;color:${n.color}"></i>
+        ${n.ayu?'<div class="ayu-small" style="width:14px;height:14px;position:absolute;bottom:-3px;right:-3px"><svg viewBox="0 0 100 100"><use href="#ayu-face"/></svg></div>':''}
+      </div>
+      <div style="flex:1">
+        <div style="font-size:12px;font-weight:700;color:var(--navy)">${n.title}</div>
+        <div style="font-size:10px;color:var(--slate);margin-top:2px">${n.desc}</div>
+        <div style="font-size:9px;color:var(--slate);margin-top:3px">${n.time}</div>
+      </div>
+      ${!n.read?'<div style="width:8px;height:8px;border-radius:50%;background:var(--coral);flex-shrink:0;margin-top:4px"></div>':''}
+    </div>`).join('');
+}
+
+function filterNotifs(el, filter) {
+  document.querySelectorAll('#pg-notifications .ftab').forEach(e=>e.classList.remove('act'));
+  el.classList.add('act');
+  renderNotifs(filter);
+}
+
+function readNotif(id) {
+  const n = APP.notifs.find(x=>x.id===id);
+  if(n && !n.read) { n.read=true; APP.notifCount=Math.max(0,APP.notifCount-1); $('notif-badge').textContent=APP.notifCount; if(!APP.notifCount) $('notif-badge').style.display='none'; }
+  renderNotifs('all');
+}
+
+function markAllRead() {
+  APP.notifs.forEach(n=>n.read=true);
+  APP.notifCount=0; $('notif-badge').style.display='none';
+  renderNotifs('all'); showToast('All notifications marked as read');
+}
+
+function renderTracking(key) {
+  const d = APP.trackingData[key]; if(!d) return;
+  $('trk-title').textContent = d.title;
+  $('trk-status').innerHTML = `<i class="ti ti-circle-filled" style="font-size:7px"></i>${d.status}`;
+  $('trk-dep').textContent = d.dep;
+  $('trk-eta').textContent = d.eta;
+  $('trk-loc').textContent = d.loc;
+  $('trk-prog').style.width = d.prog+'%';
+  $('iot-temp').textContent = d.temp;
+  $('iot-hum').textContent = d.hum;
+  $('iot-shock').textContent = d.shock;
+  $('trk-timeline').innerHTML = d.events.map((e,i)=>`
+    <div class="tl-item">
+      <div class="tl-dot${e.live?' live-d':e.done?'':' pend'}"></div>
+      <div><div style="font-size:11px;color:${e.live?'var(--coral)':e.done?'var(--navy)':'var(--slate)'};font-weight:${e.live||e.done?'600':'400'}">${e.text}${e.live?' <span class="chip c-pending" style="font-size:8px;padding:1px 5px">LIVE</span>':''}</div><div style="font-size:9px;color:var(--slate)">${e.time}</div></div>
+    </div>`).join('');
+}
+
+function switchTracking(key) { renderTracking(key); }
+
+function renderFwds(list) {
+  const container = $('fwd-list'); if(!container) return;
+  container.innerHTML = list.map(f=>`
+    <div class="fwd-card ${APP.selectedFwd&&APP.selectedFwd.id===f.id?'sel':''}" onclick="openFwdDetail('${f.id}')">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px">
+        <div class="chip ${f.best?'c-pending':'cm'}" style="font-size:9px">${f.badge}</div>
+        <div style="display:flex;align-items:center;gap:4px"><i class="ti ti-shield-check" style="font-size:11px;color:var(--cyan)"></i><span style="font-size:9px;color:#005C73;font-weight:600">Verified</span></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:9px">
+        <div style="width:38px;height:38px;border-radius:11px;background:var(--cyanBg);border:1px solid var(--cyan);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#005C73">${f.id}</div>
+        <div style="flex:1"><div style="font-size:12px;font-weight:700;color:var(--navy)">${f.name}</div><div style="font-size:10px;color:var(--slate)">⭐ ${f.stars} · ${f.trips} shipments</div></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:8px">
+        <div><div style="font-size:18px;font-weight:700;color:var(--navy)">MYR ${f.rate.toFixed(2)}</div><div style="font-size:9px;color:var(--slate)">per CBM</div></div>
+        <div style="text-align:right"><div style="font-size:11px;color:var(--slate)">${f.dep} · ${f.transit}</div></div>
+      </div>
+      <div style="margin-top:5px"><div style="display:flex;justify-content:space-between;font-size:10px;color:var(--slate)"><span>Container fill</span><span>${f.fill}%</span></div><div class="fill-bar"><div class="fill-in" style="width:${f.fill}%"></div></div></div>
+    </div>`).join('');
+}
+
+function sortFwds(el, mode) {
+  document.querySelectorAll('#pg-aimatch .ftab').forEach(e=>e.classList.remove('act'));
+  el.classList.add('act');
+  let sorted = [...APP.forwarders];
+  if(mode==='price') sorted.sort((a,b)=>a.rate-b.rate);
+  else if(mode==='fast') sorted.sort((a,b)=>a.fastRank-b.fastRank);
+  else sorted.sort((a,b)=>a.rank-b.rank);
+  renderFwds(sorted);
+}
+
+function openFwdDetail(id) {
+  const f = APP.forwarders.find(x=>x.id===id); if(!f) return;
+  $('fwd-modal-content').innerHTML = `
+    <p style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:10px">Forwarder Profile</p>
+    <div style="background:var(--cyanBg);border:1px solid var(--cyan);border-radius:14px;padding:11px;margin-bottom:10px">
+      <p style="font-size:13px;font-weight:700;color:var(--navy)">${f.name}</p>
+      <p style="font-size:10px;color:var(--slate)">⭐ ${f.stars} · ${f.trips} completed shipments</p>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:7px">
+        <span class="chip c-navy" style="font-size:9px">PPJK Licensed</span>
+        <span class="chip c-navy" style="font-size:9px">Blockchain Node</span>
+        <span class="chip c-navy" style="font-size:9px">NLE Partner</span>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px">
+      <div style="background:var(--bg2);border-radius:10px;padding:8px;text-align:center"><div style="font-size:13px;font-weight:700;color:var(--navy)">${f.trips}</div><div style="font-size:9px;color:var(--slate)">Shipments</div></div>
+      <div style="background:var(--bg2);border-radius:10px;padding:8px;text-align:center"><div style="font-size:13px;font-weight:700;color:var(--navy)">98.1%</div><div style="font-size:9px;color:var(--slate)">On-Time</div></div>
+      <div style="background:var(--bg2);border-radius:10px;padding:8px;text-align:center"><div style="font-size:13px;font-weight:700;color:var(--navy)">${f.stars}</div><div style="font-size:9px;color:var(--slate)">Rating</div></div>
+    </div>
+    <p style="font-size:11px;color:var(--slate);margin-bottom:5px">Container fill</p>
+    <div class="fill-bar"><div class="fill-in" style="width:${f.fill}%"></div></div>
+    <p style="font-size:11px;color:var(--slate);margin-top:8px">Next departure: ${f.dep} · MYR ${f.rate.toFixed(2)}/CBM</p>`;
+  $('fwd-select-btn').onclick = () => {
+    APP.selectedFwd = f;
+    showToast(`${f.id} selected as forwarder`);
+    closeModal('fwd-modal');
+    renderFwds(APP.forwarders);
+    nav('newship');
+    APP.nsStep = 2;
+    updateNsStep();
+    updateDocFields();
+  };
+  openModal('fwd-modal');
+}
+
+// ===== ANALYTICS / YEAR PICKER =====
+function setAnalyticsTab(el, period) {
+  document.querySelectorAll('#pg-analytics .seg-tab').forEach(e=>e.classList.remove('act'));
+  el.classList.add('act');
+  showToast(period==='month'?'Showing monthly view':'Showing Q1 view');
+}
+
+function renderAnalytics(year) {
+  const d = APP.analyticsPeriods[year]; if(!d) return;
+  $('an-ships').textContent = d.ships;
+  $('an-cbm').textContent = d.cbm;
+  $('an-spent').textContent = d.spent;
+  $('an-avg').textContent = d.avg;
+  $('an-saving').textContent = d.saving;
+  $('an-insight').textContent = d.insight;
+  $('an-chart-title').textContent = `Monthly Shipment Volume — ${year}`;
+  $('an-donut-title').textContent = `Commodity Breakdown — ${year}`;
+  $('an-csr-title').textContent = `Customs Success Rate — ${year}`;
+  const chart = $('an-chart'); if(!chart) return;
+  chart.innerHTML = d.bars.map((h,i)=>`<div class="bar${i===d.bars.length-1?' hi':''}" style="height:${h}%"></div>`).join('');
+  $('an-donut-rows').innerHTML = [['Textiles','42%'],['Food & Bev','28%'],['Handicrafts','18%'],['Other','12%']].map(([n,p])=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <div style="display:flex;align-items:center;gap:7px"><div style="width:8px;height:8px;border-radius:50%;background:var(--navy)"></div><span style="font-size:11px;color:var(--navy)">${n}</span></div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="width:80px;background:var(--border);border-radius:2px;height:5px"><div style="height:100%;border-radius:2px;background:var(--cyan);width:${p}"></div></div>
+        <span style="font-size:11px;color:var(--navy);font-weight:600;min-width:30px">${p}</span>
+      </div>
+    </div>`).join('');
+}
+
+function openYearPicker() {
+  const years = [2026,2025,2024,2023,2022,2021,2020];
+  $('year-list').innerHTML = years.map(y=>`
+    <div class="year-row ${y===APP.selectedYear?'sel':''}" onclick="selectYear(${y})">
+      <span>${y}</span>
+      ${y===APP.selectedYear?'<i class="ti ti-check" style="color:var(--cyan);font-size:16px"></i>':''}
+    </div>`).join('');
+  openModal('year-modal');
+}
+
+function selectYear(y) {
+  APP.selectedYear = y;
+  $('year-display').textContent = y;
+  closeModal('year-modal');
+  renderAnalytics(y);
+  showToast(`Showing analytics for ${y}`);
+}
+
+function refreshRate() {
+  const rates = [3410,3420,3435,3418,3425];
+  const lcl = [51,52,53,50,54];
+  const r = rates[Math.floor(Math.random()*rates.length)];
+  const l = lcl[Math.floor(Math.random()*lcl.length)];
+  $('myr-rate').textContent = r.toLocaleString();
+  $('lcl-rate').textContent = l;
+  showToast('Market rates refreshed!');
+}
+
+// ===== CHAT (AYU) =====
+const chatAnswers = {
+  track: "Great news! SLC-0318 is In Transit — near Johor Bahru. ETA Port Klang: Jun 16 ~10:00 AM. No delays detected!",
+  customs: "SLC-0315 is currently at Port Klang customs inspection. Estimated release: Jun 12 ~08:00.",
+  quote: "For a new LCL shipment, tap 'New Shipment' on the home screen and I'll find your best match! Typical rates are MYR 51–70/CBM.",
+  human: "Connecting you to a specialist...",
+  default: "I can help with tracking, customs status, quotes, and shipment updates. What would you like to know?"
+};
+
+function sendChat() {
+  const inp = $('chat-input');
+  const msg = inp.value.trim(); if(!msg) return;
+  inp.value='';
+  addChatMsg(msg, 'user');
+  setTimeout(()=>{
+    const lc = msg.toLowerCase();
+    let reply = chatAnswers.default;
+    let isHuman = false;
+    if(lc.includes('track')||lc.includes('0318')||lc.includes('status')) reply = chatAnswers.track;
+    else if(lc.includes('customs')||lc.includes('0315')) reply = chatAnswers.customs;
+    else if(lc.includes('quote')||lc.includes('price')||lc.includes('rate')) reply = chatAnswers.quote;
+    else if(lc.includes('human')||lc.includes('agent')) { reply = chatAnswers.human; isHuman = true; }
+    addChatMsg(reply, 'ai');
+    if(isHuman) {
+      const msgs = $('chat-msgs');
+      const banner = document.createElement('div');
+      banner.style = "background:var(--coralBg);border-radius:10px;padding:8px 12px;font-size:11px;color:#C73E3E;margin-bottom:8px;display:flex;align-items:center;gap:6px";
+      banner.innerHTML = '<i class="ti ti-loader-2"></i> Connecting you to a specialist...';
+      msgs.appendChild(banner);
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+    if(lc.includes('track')||lc.includes('0318')) {
+      const msgs = $('chat-msgs');
+      const card = document.createElement('div');
+      card.style="margin-left:32px;margin-bottom:8px";
+      card.innerHTML = `<div style="background:var(--cyanBg);border-radius:12px;padding:8px 12px;font-size:11px;color:#005C73;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px" onclick="nav('tracking')"><i class="ti ti-map-pin" style="font-size:12px"></i> View Live Tracking <i class="ti ti-chevron-right" style="font-size:12px"></i></div>`;
+      msgs.appendChild(card);
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+  }, 700);
+}
+
+function sendChatQ(q) {
+  $('chat-input').value = q;
+  sendChat();
+}
+
+function addChatMsg(text, from) {
+  const msgs = $('chat-msgs');
+  if(from==='user') {
+    const div = document.createElement('div');
+    div.className = 'chat-user';
+    div.textContent = text;
+    msgs.appendChild(div);
+  } else {
+    const row = document.createElement('div');
+    row.className = 'ayu-bubble-row';
+    row.innerHTML = `<div class="ayu-small"><svg viewBox="0 0 100 100"><use href="#ayu-face"/></svg></div><div class="chat-ai">${text}</div>`;
+    msgs.appendChild(row);
+  }
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+// ===== PROFILE =====
+function openEditProfile() {
+  $('ep-name').value = APP.user.name;
+  $('ep-biz').value = APP.user.biz;
+  $('ep-av').value = APP.user.av;
+  const provSel = $('ep-prov');
+  for(let i=0;i<provSel.options.length;i++){if(provSel.options[i].value===APP.user.prov)provSel.selectedIndex=i;}
+  openModal('edit-profile-modal');
+}
+
+function saveProfile() {
+  APP.user.name = $('ep-name').value||APP.user.name;
+  APP.user.biz = $('ep-biz').value||APP.user.biz;
+  APP.user.prov = $('ep-prov').value;
+  const avVal = $('ep-av').value.toUpperCase()||APP.user.av;
+  APP.user.av = avVal;
+  updateProfileDisplay();
+  closeModal('edit-profile-modal');
+  showToast('Profile saved!');
+}
+
+function updateProfileDisplay() {
+  const initials = APP.user.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  APP.user.av = initials;
+  if($('prof-av')) $('prof-av').textContent = initials;
+  if($('prof-name')) $('prof-name').textContent = APP.user.name;
+  if($('prof-biz')) $('prof-biz').textContent = APP.user.biz;
+  if($('prof-prov')) $('prof-prov').textContent = APP.user.prov;
+  if($('home-av')) $('home-av').textContent = initials;
+  if($('home-name')) $('home-name').textContent = APP.user.name.split(' ')[0];
+  if($('ep-av')) $('ep-av').value = initials;
+}
+
+function openChangePwd() { openModal('changepwd-modal'); }
+function changePwd() {
+  const o=$('cp-old').value, n=$('cp-new').value, c=$('cp-conf').value;
+  if(!o||!n||!c){showToast('All fields required','err');return;}
+  if(n!==c){showToast('Passwords do not match','err');return;}
+  if(n.length<8){showToast('Min 8 characters','warn');return;}
+  closeModal('changepwd-modal');
+  showToast('Password updated!');
+  $('cp-old').value=''; $('cp-new').value=''; $('cp-conf').value='';
+}
+
+function openLangModal() { openModal('lang-modal'); }
+function setLang(l) { $('lang-display').textContent=l; closeModal('lang-modal'); showToast(`Language set to ${l}`); }
+
+function openRateApp() { openModal('rate-modal'); APP.rating=0; setRating(0); }
+function setRating(n) {
+  APP.rating=n;
+  document.querySelectorAll('.rating-star').forEach((s,i)=>{ s.classList.toggle('lit', i<n); });
+}
+function submitRating() {
+  if(!APP.rating){showToast('Please select a rating','warn');return;}
+  closeModal('rate-modal');
+  showToast(`Thanks for rating us ${APP.rating} star${APP.rating>1?'s':''}!`);
+}
+
+function openSearch() {
+  $('search-inp').value='';
+  $('search-results').innerHTML='';
+  openModal('search-modal');
+  setTimeout(()=>$('search-inp').focus(), 100);
+}
+
+function doSearch(q) {
+  const res = $('search-results'); if(!q){res.innerHTML='';return;}
+  const lq = q.toLowerCase();
+  const shipMatches = APP.shipments.filter(s=>s.id.toLowerCase().includes(lq)||s.commodity.toLowerCase().includes(lq));
+  const docMatches = APP.docs.filter(d=>d.name.toLowerCase().includes(lq)||d.ref.toLowerCase().includes(lq));
+  let html='';
+  if(shipMatches.length){html+=`<p style="font-size:10px;color:var(--slate);margin-bottom:5px">SHIPMENTS</p>`;
+    html+=shipMatches.map(s=>`<div style="background:var(--bg2);border-radius:10px;padding:8px;margin-bottom:5px;cursor:pointer" onclick="closeModal('search-modal');openShipDetail('${s.id}')"><p style="font-size:12px;font-weight:700;color:var(--navy)">${s.id}</p><p style="font-size:10px;color:var(--slate)">${s.commodity} · ${s.status}</p></div>`).join('');}
+  if(docMatches.length){html+=`<p style="font-size:10px;color:var(--slate);margin:8px 0 5px">DOCUMENTS</p>`;
+    html+=docMatches.map(d=>`<div style="background:var(--bg2);border-radius:10px;padding:8px;margin-bottom:5px;cursor:pointer" onclick="closeModal('search-modal');nav('documents')"><p style="font-size:12px;font-weight:700;color:var(--navy)">${d.name}</p><p style="font-size:10px;color:var(--slate)">${d.ref} · ${d.status}</p></div>`).join('');}
+  if(!html) html='<p style="font-size:12px;color:var(--slate);text-align:center;padding:20px 0">No results found</p>';
+  res.innerHTML=html;
+}
+
+function updateClock() {
+  const now=new Date();
+  const h=now.getHours().toString().padStart(2,'0');
+  const m=now.getMinutes().toString().padStart(2,'0');
+  const el=$('clk'); if(el) el.textContent=h+':'+m;
+}
+
+buildNav();
+updateProfileDisplay();
+renderHomeShips();
+updatePackagesFromPallets();
+updateClock();
+setInterval(updateClock, 30000);
+</script>
