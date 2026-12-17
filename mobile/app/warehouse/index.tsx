@@ -384,7 +384,7 @@ export default function WarehouseCfsTabletScreen() {
                         style={[
                           styles.bayBlock,
                           {
-                            flex: Math.max(1, Math.round(lot.declaredCbm)),
+                            flexGrow: Math.max(1, Math.round(lot.declaredCbm)),
                             backgroundColor: hasIssue
                               ? LatitudeTokens.status.mismatchAlert.bg
                               : container.sealed
@@ -392,6 +392,8 @@ export default function WarehouseCfsTabletScreen() {
                               : colors.primaryContainer,
                             borderColor: hasIssue
                               ? LatitudeTokens.status.mismatchAlert.border
+                              : container.sealed
+                              ? LatitudeTokens.status.sealedLoaded.border
                               : colors.primary,
                           },
                         ]}
@@ -403,6 +405,8 @@ export default function WarehouseCfsTabletScreen() {
                             {
                               color: hasIssue
                                 ? LatitudeTokens.status.mismatchAlert.fg
+                                : container.sealed
+                                ? LatitudeTokens.status.sealedLoaded.fg
                                 : colors.onPrimaryContainer,
                             },
                           ]}
@@ -646,15 +650,18 @@ const styles = StyleSheet.create({
   },
   bayRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 6,
     minHeight: 68,
   },
   bayBlock: {
+    minWidth: 44,
+    minHeight: 48,
     borderRadius: M3Shape.cornerSmall,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 4,
+    paddingHorizontal: 6,
   },
   fillTrack: {
     height: 10,
