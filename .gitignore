@@ -29,6 +29,9 @@ build/
 out/
 .next/
 .vite/
+.expo/
+mobile/.expo/
+mobile/dist/
 coverage/
 playwright-report/
 test-results/

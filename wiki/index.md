@@ -21,6 +21,7 @@
 
 ## Architecture & Domain Decisions (`wiki/decisions/`)
 - [ADR-001: Canonical Domain Data Conventions](decisions/adr-001-canonical-domain-data.md) — Standardizing Shipment IDs, currency, corridors, and persona alignment
+- [ADR-002: Mobile-First Cross-Platform Tech Stack](decisions/adr-002-mobile-tech-stack.md) — React Native + Expo (TypeScript, Expo Router, React Native Web) + Vitest in `mobile/`
 
 ## Specs & Automation (`specs/`, `scripts/`)
 - [Release 1 Vertical-Slice Roadmap](../specs/release-1-roadmap.md) — 5 role feature-branch epics (`Exporter`, `Warehouse CFS`, `Customs Broker`, `Importer`, `Admin`)

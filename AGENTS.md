@@ -18,6 +18,11 @@
 
 **Release 1 Boundary:** Drivers and shipping lines are **out of scope** for Release 1. Protect this boundary with `scope-office-hours`.
 
+### Mobile-First App & Tech Stack Mandate (`ADR-002`)
+- **Project Type:** Smart LCL is a **mobile-first cross-platform application project**.
+- **Stack:** **React Native + Expo (TypeScript, Expo Router, React Native Web)** inside `mobile/`, tested with **Vitest** (`mobile/tests/`, never inside `mobile/app/`).
+- **Token Sync:** `mobile/src/theme/tokens.ts` MUST mirror `design-tokens/tokens.json` (Light/Dark M3 + Flexport Latitude) and pass automated token-parity tests.
+
 ---
 
 ## 2. Layer 0 (Continuous): LLM Wiki Knowledge Backbone
