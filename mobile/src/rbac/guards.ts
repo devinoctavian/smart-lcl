@@ -1,6 +1,7 @@
 import {
   BrokerShipmentView,
   ExporterShipmentView,
+  ImporterShipmentView,
   ShipmentRecord,
   UserRole,
   WarehouseShipmentView,
@@ -43,6 +44,17 @@ export function assertCanModifyWarehouseLoadPlan(actor: RoleActor): void {
 }
 
 /**
+ * Enforces buyer receipt authority: only Malaysian Importers may pay destination duties or confirm delivery receipt.
+ */
+export function assertCanConfirmImporterReceipt(actor: RoleActor): void {
+  if (actor.role !== 'IMPORTER') {
+    throw new RbacForbiddenError(
+      `Role ${actor.role} cannot pay destination duties or confirm importer delivery receipt.`
+    );
+  }
+}
+
+/**
  * Projects a canonical ShipmentRecord into the strict RBAC-safe payload for the caller's role.
  * Throws RbacForbiddenError (403) when the caller is not authorized to view the shipment.
  */
@@ -60,12 +72,26 @@ export function projectShipmentForRole(
 ): BrokerShipmentView;
 export function projectShipmentForRole(
   shipment: ShipmentRecord,
-  actor: RoleActor
-): ExporterShipmentView | WarehouseShipmentView | BrokerShipmentView | Record<string, unknown>;
+  actor: { id: string; role: 'IMPORTER' }
+): ImporterShipmentView;
 export function projectShipmentForRole(
   shipment: ShipmentRecord,
   actor: RoleActor
-): ExporterShipmentView | WarehouseShipmentView | BrokerShipmentView | Record<string, unknown> {
+):
+  | ExporterShipmentView
+  | WarehouseShipmentView
+  | BrokerShipmentView
+  | ImporterShipmentView
+  | Record<string, unknown>;
+export function projectShipmentForRole(
+  shipment: ShipmentRecord,
+  actor: RoleActor
+):
+  | ExporterShipmentView
+  | WarehouseShipmentView
+  | BrokerShipmentView
+  | ImporterShipmentView
+  | Record<string, unknown> {
   switch (actor.role) {
     case 'EXPORTER': {
       if (shipment.exporterId !== actor.id) {
@@ -138,6 +164,11 @@ export function projectShipmentForRole(
         landedCost: shipment.landedCost,
         milestones: shipment.milestones,
         documents: shipment.documents.filter((d) => d.category !== 'export'),
+        dutiesPaid: shipment.state === 'DELIVERED_PAID_OUT',
+        dutyReceiptRef:
+          shipment.state === 'DELIVERED_PAID_OUT' ? `DUTY-MY-${shipment.id.slice(-4)}` : null,
+        deliveryPhotoName: null,
+        payoutTriggered: shipment.state === 'DELIVERED_PAID_OUT',
       };
     }
 
@@ -176,12 +207,28 @@ export function listShipmentsForRole(
 ): BrokerShipmentView[];
 export function listShipmentsForRole(
   shipments: ShipmentRecord[],
-  actor: RoleActor
-): Array<ExporterShipmentView | WarehouseShipmentView | BrokerShipmentView | Record<string, unknown>>;
+  actor: { id: string; role: 'IMPORTER' }
+): ImporterShipmentView[];
 export function listShipmentsForRole(
   shipments: ShipmentRecord[],
   actor: RoleActor
-): Array<ExporterShipmentView | WarehouseShipmentView | BrokerShipmentView | Record<string, unknown>> {
+): Array<
+  | ExporterShipmentView
+  | WarehouseShipmentView
+  | BrokerShipmentView
+  | ImporterShipmentView
+  | Record<string, unknown>
+>;
+export function listShipmentsForRole(
+  shipments: ShipmentRecord[],
+  actor: RoleActor
+): Array<
+  | ExporterShipmentView
+  | WarehouseShipmentView
+  | BrokerShipmentView
+  | ImporterShipmentView
+  | Record<string, unknown>
+> {
   return shipments.flatMap((s) => {
     try {
       return [projectShipmentForRole(s, actor)];
