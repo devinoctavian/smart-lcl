@@ -10,7 +10,8 @@
 - [Domain Glossary](domain/glossary.md) — LCL, CBM, CFS, PPJK, PEB, HS Code, CEISA 4.0, uCustoms, Form D, SST, Landed Cost, 20GP, AYU
 
 ## Design System (`wiki/design/`)
-- *(Added in Design System branch)* Material 3 + Flexport Latitude design system documentation & token mapping
+- [Material 3 + Flexport Latitude Design System](design/design-system.md) — 5-role blending matrix, M3 Figma Kit setup, Latitude logistics patterns, and Bright AYU token migration
+- Token files: [tokens.json](../design-tokens/tokens.json) | [tokens.css](../design-tokens/tokens.css)
 
 ## Sprint Summaries (`wiki/sprints/`)
 - [Sprint 2 Summary & Prototype Inventory](sprints/sprint-2-summary.md) — Sprint 2 PDF deliverables and 15-screen Bright AYU prototype audit
