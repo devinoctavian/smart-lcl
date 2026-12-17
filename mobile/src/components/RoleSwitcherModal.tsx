@@ -11,7 +11,7 @@ interface RoleOption {
   role: UserRole;
   title: string;
   subtitle: string;
-  route?: '/' | '/warehouse' | '/broker' | '/importer';
+  route?: '/' | '/warehouse' | '/broker' | '/importer' | '/admin';
   icon: keyof typeof Ionicons.glyphMap;
   ready: boolean;
 }
@@ -52,9 +52,10 @@ const ROLE_OPTIONS: RoleOption[] = [
   {
     role: 'ADMIN',
     title: 'Platform Admin (Desktop)',
-    subtitle: 'Next Epic · KPIs, Approvals & Disputes',
+    subtitle: 'Operations · KPIs, Approvals, Pricing & Disputes',
+    route: '/admin',
     icon: 'shield-checkmark-outline',
-    ready: false,
+    ready: true,
   },
 ];
 

@@ -7,6 +7,7 @@ import { ExporterProvider } from '../src/state/ExporterStore';
 import { WarehouseProvider } from '../src/state/WarehouseStore';
 import { BrokerProvider } from '../src/state/BrokerStore';
 import { ImporterProvider } from '../src/state/ImporterStore';
+import { AdminProvider } from '../src/state/AdminStore';
 
 function RootStack() {
   const { mode, colors } = useM3Theme();
@@ -23,6 +24,7 @@ function RootStack() {
         <Stack.Screen name="warehouse" options={{ headerShown: false }} />
         <Stack.Screen name="broker" options={{ headerShown: false }} />
         <Stack.Screen name="importer" options={{ headerShown: false }} />
+        <Stack.Screen name="admin" options={{ headerShown: false }} />
       </Stack>
     </>
   );
@@ -36,7 +38,9 @@ export default function RootLayout() {
           <WarehouseProvider>
             <BrokerProvider>
               <ImporterProvider>
-                <RootStack />
+                <AdminProvider>
+                  <RootStack />
+                </AdminProvider>
               </ImporterProvider>
             </BrokerProvider>
           </WarehouseProvider>
