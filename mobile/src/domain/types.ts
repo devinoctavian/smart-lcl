@@ -130,3 +130,26 @@ export interface Container20GP {
   sealed: boolean;
   sealedAt: string | null;
 }
+
+export interface BrokerShipmentView {
+  id: string;
+  exporterName: string;
+  commodity: string;
+  hsCode: string;
+  hsFlagged: boolean;
+  corridor: string;
+  declaredCbm: number;
+  weightKg: number;
+  state: ShipmentState;
+  documents: ShipmentDoc[];
+}
+
+export interface CustomsAuditEntry {
+  readonly id: string;
+  readonly shipmentId: string;
+  readonly actorId: string;
+  readonly action: 'HS_CODE_CORRECTED' | 'SUBMITTED_CEISA_4_0';
+  readonly summary: string;
+  readonly timestamp: string;
+  readonly pebNumber?: string;
+}

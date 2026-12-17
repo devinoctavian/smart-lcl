@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { ThemeProvider, useM3Theme } from '../src/theme/ThemeContext';
 import { ExporterProvider } from '../src/state/ExporterStore';
 import { WarehouseProvider } from '../src/state/WarehouseStore';
+import { BrokerProvider } from '../src/state/BrokerStore';
 
 function RootStack() {
   const { mode, colors } = useM3Theme();
@@ -19,6 +20,7 @@ function RootStack() {
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="warehouse" options={{ headerShown: false }} />
+        <Stack.Screen name="broker" options={{ headerShown: false }} />
       </Stack>
     </>
   );
@@ -30,7 +32,9 @@ export default function RootLayout() {
       <ThemeProvider>
         <ExporterProvider>
           <WarehouseProvider>
-            <RootStack />
+            <BrokerProvider>
+              <RootStack />
+            </BrokerProvider>
           </WarehouseProvider>
         </ExporterProvider>
       </ThemeProvider>

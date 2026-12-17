@@ -1,32 +1,16 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Tabs, useRouter } from 'expo-router';
+import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { RoleSwitcherButton } from '../../src/components/RoleSwitcherModal';
 import { useM3Theme } from '../../src/theme/ThemeContext';
 import { LatitudeTokens, M3Shape, M3Typography } from '../../src/theme/tokens';
 
 function HeaderActions() {
-  const router = useRouter();
   const { mode, colors, toggleTheme } = useM3Theme();
   return (
     <View style={styles.headerActionsRow}>
-      <Pressable
-        onPress={() => router.push('/warehouse')}
-        accessibilityRole="button"
-        accessibilityLabel="Open CFS Tablet"
-        style={[
-          styles.roleSwitchBtn,
-          {
-            backgroundColor: colors.secondaryContainer,
-            borderColor: colors.secondary,
-          },
-        ]}
-      >
-        <Ionicons name="tablet-landscape-outline" size={16} color={colors.onSecondaryContainer} />
-        <Text style={[styles.headerActionText, { color: colors.onSecondaryContainer }]}>
-          CFS Tablet
-        </Text>
-      </Pressable>
+      <RoleSwitcherButton currentRole="EXPORTER" />
       <Pressable
         onPress={toggleTheme}
         accessibilityRole="button"
