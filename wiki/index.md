@@ -21,3 +21,7 @@
 
 ## Architecture & Domain Decisions (`wiki/decisions/`)
 - [ADR-001: Canonical Domain Data Conventions](decisions/adr-001-canonical-domain-data.md) — Standardizing Shipment IDs, currency, corridors, and persona alignment
+
+## Specs & Automation (`specs/`, `scripts/`)
+- [Release 1 Vertical-Slice Roadmap](../specs/release-1-roadmap.md) — 5 role feature-branch epics (`Exporter`, `Warehouse CFS`, `Customs Broker`, `Importer`, `Admin`)
+- [Workflow Linter Script](../scripts/lint-workflow.ps1) — Automated checks for `AGENTS.md`, `raw/`, tokens JSON, skill frontmatter, and Markdown link integrity
