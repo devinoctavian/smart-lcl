@@ -35,7 +35,7 @@ export default function DocumentsAndProfileScreen() {
                 {profile.initials}
               </Text>
             </View>
-            <View>
+            <View style={styles.flex1}>
               <Text style={[M3Typography.titleMedium, { color: colors.onSurface }]}>
                 {profile.name}
               </Text>
@@ -173,6 +173,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     flex: 1,
+    minWidth: 0,
   },
   avatar: {
     width: 44,
@@ -180,11 +181,13 @@ const styles = StyleSheet.create({
     borderRadius: M3Shape.cornerFull,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
   rbacPill: {
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: M3Shape.cornerFull,
+    flexShrink: 0,
   },
   spaciousRow: {
     minHeight: LatitudeTokens.density.spaciousRowHeight,
