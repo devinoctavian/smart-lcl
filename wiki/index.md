@@ -27,4 +27,5 @@
 ## Specs & Automation (`specs/`, `scripts/`)
 - [Release 1 Vertical-Slice Roadmap](../specs/release-1-roadmap.md) — 5 role feature-branch epics (`Exporter`, `Warehouse CFS`, `Customs Broker`, `Importer`, `Admin`)
 - [Epic 1 Spec: SME Exporter Mobile App](../specs/exporter-mobile-m3.md) — Expo React Native spec & vertical tickets for Primary User
+- [Epic 2 Spec: Warehouse Operator CFS Tablet](../specs/warehouse-cfs-tablet.md) — CFS Batam receiving, scan-measure, 20GP load plan & RBAC spec
 - [Workflow Linter Script](../scripts/lint-workflow.ps1) — Automated checks for `AGENTS.md`, `raw/`, tokens JSON, skill frontmatter, and Markdown link integrity
