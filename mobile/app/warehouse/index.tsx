@@ -12,6 +12,7 @@ import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { M3Button } from '../../src/components/M3Button';
 import { M3Card } from '../../src/components/M3Card';
+import { RoleSwitcherButton } from '../../src/components/RoleSwitcherModal';
 import { StatusBadge } from '../../src/components/StatusBadge';
 import { detectSizeMismatch, round2 } from '../../src/domain/calculations';
 import { useWarehouseStore } from '../../src/state/WarehouseStore';
@@ -90,6 +91,7 @@ export default function WarehouseCfsTabletScreen() {
         </View>
 
         <View style={styles.topActions}>
+          <RoleSwitcherButton currentRole="WAREHOUSE" />
           <View
             style={[
               styles.rbacPill,
