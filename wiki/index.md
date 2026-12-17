@@ -15,6 +15,7 @@
 
 ## Sprint Summaries (`wiki/sprints/`)
 - [Sprint 2 Summary & Prototype Inventory](sprints/sprint-2-summary.md) — Sprint 2 PDF deliverables and 15-screen Bright AYU prototype audit
+- [Sprint 3 Summary: Epic 1 SME Exporter Mobile](sprints/sprint-3-exporter-mobile.md) — Expo React Native M3/Latitude implementation, 19 Vitest TDD checks, and QA status
 
 ## Lint & Drift Audits (`wiki/lint/`)
 - [2026-12-18 Initial Lint Report](lint/2026-12-18-initial-lint.md) — Contradictions detected between Sprint 2 PDF and Bright AYU HTML prototype
