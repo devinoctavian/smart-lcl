@@ -1,4 +1,5 @@
 import {
+  BrokerShipmentView,
   ExporterShipmentView,
   ShipmentRecord,
   UserRole,
@@ -55,12 +56,16 @@ export function projectShipmentForRole(
 ): WarehouseShipmentView;
 export function projectShipmentForRole(
   shipment: ShipmentRecord,
-  actor: RoleActor
-): ExporterShipmentView | WarehouseShipmentView | Record<string, unknown>;
+  actor: { id: string; role: 'BROKER' }
+): BrokerShipmentView;
 export function projectShipmentForRole(
   shipment: ShipmentRecord,
   actor: RoleActor
-): ExporterShipmentView | WarehouseShipmentView | Record<string, unknown> {
+): ExporterShipmentView | WarehouseShipmentView | BrokerShipmentView | Record<string, unknown>;
+export function projectShipmentForRole(
+  shipment: ShipmentRecord,
+  actor: RoleActor
+): ExporterShipmentView | WarehouseShipmentView | BrokerShipmentView | Record<string, unknown> {
   switch (actor.role) {
     case 'EXPORTER': {
       if (shipment.exporterId !== actor.id) {
@@ -167,12 +172,16 @@ export function listShipmentsForRole(
 ): WarehouseShipmentView[];
 export function listShipmentsForRole(
   shipments: ShipmentRecord[],
-  actor: RoleActor
-): Array<ExporterShipmentView | WarehouseShipmentView | Record<string, unknown>>;
+  actor: { id: string; role: 'BROKER' }
+): BrokerShipmentView[];
 export function listShipmentsForRole(
   shipments: ShipmentRecord[],
   actor: RoleActor
-): Array<ExporterShipmentView | WarehouseShipmentView | Record<string, unknown>> {
+): Array<ExporterShipmentView | WarehouseShipmentView | BrokerShipmentView | Record<string, unknown>>;
+export function listShipmentsForRole(
+  shipments: ShipmentRecord[],
+  actor: RoleActor
+): Array<ExporterShipmentView | WarehouseShipmentView | BrokerShipmentView | Record<string, unknown>> {
   return shipments.flatMap((s) => {
     try {
       return [projectShipmentForRole(s, actor)];
