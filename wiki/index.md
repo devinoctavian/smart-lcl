@@ -18,6 +18,7 @@
 - [Sprint 3 Summary: Epic 1 SME Exporter Mobile](sprints/sprint-3-exporter-mobile.md) — Expo React Native M3/Latitude implementation, 19 Vitest TDD checks, and QA status
 - [Sprint 4 Summary: Epic 2 Warehouse CFS Tablet](sprints/sprint-4-warehouse-tablet.md) — 20GP load plan, mismatch guard, Warehouse RBAC, 24 Vitest checks, and Tablet QA evidence
 - [Sprint 5 Summary: Epic 3 Customs Broker PPJK Desktop](sprints/sprint-5-customs-broker.md) — HS correction, CEISA 4.0 audit log, Broker RBAC, 31 Vitest checks, and Desktop QA evidence
+- [Sprint 6 Summary: Epic 4 Malaysian Importer Mobile Web](sprints/sprint-6-importer-web.md) — No-install link, landed cost, duty payment, receipt photo, 36 Vitest checks, and Mobile Web QA evidence
 
 ## Lint & Drift Audits (`wiki/lint/`)
 - [2026-12-18 Initial Lint Report](lint/2026-12-18-initial-lint.md) — Contradictions detected between Sprint 2 PDF and Bright AYU HTML prototype
@@ -31,4 +32,5 @@
 - [Epic 1 Spec: SME Exporter Mobile App](../specs/exporter-mobile-m3.md) — Expo React Native spec & vertical tickets for Primary User
 - [Epic 2 Spec: Warehouse Operator CFS Tablet](../specs/warehouse-cfs-tablet.md) — CFS Batam receiving, scan-measure, 20GP load plan & RBAC spec
 - [Epic 3 Spec: Customs Broker PPJK Desktop](../specs/customs-broker-desktop.md) — PPJK case queue, split-pane docs, HS correction, CEISA 4.0 & audit trail spec
+- [Epic 4 Spec: Malaysian Importer Mobile Web](../specs/importer-mobile-web.md) — No-install link, landed cost waterfall, duty payment, receipt photo & RBAC spec
 - [Workflow Linter Script](../scripts/lint-workflow.ps1) — Automated checks for `AGENTS.md`, `raw/`, tokens JSON, skill frontmatter, and Markdown link integrity

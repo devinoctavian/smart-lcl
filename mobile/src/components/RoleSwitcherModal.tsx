@@ -11,7 +11,7 @@ interface RoleOption {
   role: UserRole;
   title: string;
   subtitle: string;
-  route?: '/' | '/warehouse' | '/broker';
+  route?: '/' | '/warehouse' | '/broker' | '/importer';
   icon: keyof typeof Ionicons.glyphMap;
   ready: boolean;
 }
@@ -44,9 +44,10 @@ const ROLE_OPTIONS: RoleOption[] = [
   {
     role: 'IMPORTER',
     title: 'Malaysian Importer (Mobile Web)',
-    subtitle: 'Next Epic · Landed Cost & Delivery Receipt',
+    subtitle: 'KL Boutique · No-Install Link, Landed Cost & Receipt',
+    route: '/importer',
     icon: 'link-outline',
-    ready: false,
+    ready: true,
   },
   {
     role: 'ADMIN',

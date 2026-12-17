@@ -153,3 +153,20 @@ export interface CustomsAuditEntry {
   readonly timestamp: string;
   readonly pebNumber?: string;
 }
+
+export interface ImporterShipmentView {
+  id: string;
+  commodity: string;
+  corridor: string;
+  state: ShipmentState;
+  etaLabel: string;
+  locationLabel: string;
+  progressPct: number;
+  landedCost: LandedCostBreakdown;
+  milestones: TrackingMilestone[];
+  documents: ShipmentDoc[];
+  dutiesPaid: boolean;
+  dutyReceiptRef: string | null;
+  deliveryPhotoName: string | null;
+  payoutTriggered: boolean;
+}

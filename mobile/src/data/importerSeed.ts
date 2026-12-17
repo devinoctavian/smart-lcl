@@ -1,0 +1,97 @@
+import { ShipmentRecord } from '../domain/types';
+
+/**
+ * Raw shipment records used to test & serve Malaysian Importer no-install link view.
+ * Sensitive exporter margin, commission, bank account, load plan, and export-only docs
+ * are present on raw records strictly to verify Importer RBAC strips them.
+ */
+export const IMPORTER_SEED_SHIPMENTS: ShipmentRecord[] = [
+  {
+    id: 'SLC-2026-0412',
+    exporterId: 'exp-rina',
+    exporterName: 'Rina — Batik Solo Workshop',
+    exporterBankAccount: 'BCA-8820192831',
+    importerId: 'imp-kl-boutique',
+    assignedBrokerId: 'ppjk-sari',
+    commodity: 'Batik Cotton Textiles',
+    hsCode: '6208.21',
+    hsFlagged: false,
+    corridor: 'Batam → Pasir Gudang',
+    declaredCbm: 1.2,
+    measuredCbm: 1.2,
+    weightKg: 340,
+    ratePerCbmMYR: 95.0,
+    quoteTotalMYR: 114.0,
+    exporterMarginMYR: 420.0,
+    platformCommissionMYR: 11.4,
+    landedCost: {
+      freightMYR: 114.0,
+      importDutyMYR: 18.0,
+      sstMYR: 13.2,
+      totalMYR: 145.2,
+    },
+    state: 'DUTY_PENDING',
+    disputeStatus: 'NONE',
+    etaLabel: 'ETA 2 days — Pasir Gudang',
+    locationLabel: 'On vessel · Batam–Pasir Gudang Strait',
+    progressPct: 78,
+    iot: { temp: '24°C', humidity: '62%', shock: 'None' },
+    containerLoadPlan: {
+      containerCode: '20GP-BTM-87',
+      fillPct: 87,
+      bayAssignment: 'Row B-04',
+      sealed: true,
+    },
+    milestones: [
+      { done: true, live: false, text: 'Cleared CEISA 4.0 export customs', time: 'Dec 17 09:00' },
+      { done: true, live: false, text: 'Loaded on Batam–Pasir Gudang vessel', time: 'Dec 17 18:40' },
+      { done: false, live: true, text: 'Arriving Pasir Gudang · Duties payable', time: 'ETA 2 days' },
+    ],
+    documents: [
+      { id: 'IDOC-1', name: 'Internal Margin Sheet', shipmentId: 'SLC-2026-0412', status: 'Verified', autoFilled: true, category: 'export' },
+      { id: 'IDOC-2', name: 'Certificate of Origin (Form D)', shipmentId: 'SLC-2026-0412', status: 'Verified', autoFilled: false, category: 'cert' },
+      { id: 'IDOC-3', name: 'Bill of Lading', shipmentId: 'SLC-2026-0412', status: 'Verified', autoFilled: true, category: 'import' },
+      { id: 'IDOC-4', name: 'uCustoms Clearance Notice', shipmentId: 'SLC-2026-0412', status: 'Verified', autoFilled: true, category: 'import' },
+    ],
+  },
+  // Second buyer shipment — strictly forbidden for imp-kl-boutique
+  {
+    id: 'SLC-2026-0499',
+    exporterId: 'exp-budi',
+    exporterName: 'CV Kopi Gayo',
+    exporterBankAccount: 'MDR-9910023811',
+    importerId: 'imp-penang-roaster',
+    assignedBrokerId: 'ppjk-andi',
+    commodity: 'Arabica Green Beans',
+    hsCode: '0901.11',
+    hsFlagged: false,
+    corridor: 'Jakarta → Port Klang',
+    declaredCbm: 4.5,
+    measuredCbm: 4.5,
+    weightKg: 950,
+    ratePerCbmMYR: 157.6,
+    quoteTotalMYR: 709.2,
+    exporterMarginMYR: 1200.0,
+    platformCommissionMYR: 70.92,
+    landedCost: {
+      freightMYR: 709.2,
+      importDutyMYR: 0,
+      sstMYR: 70.92,
+      totalMYR: 780.12,
+    },
+    state: 'IN_TRANSIT',
+    disputeStatus: 'NONE',
+    etaLabel: 'ETA 2 days',
+    locationLabel: 'Malacca Strait',
+    progressPct: 75,
+    iot: { temp: '19°C', humidity: '54%', shock: 'None' },
+    containerLoadPlan: {
+      containerCode: '20GP-JKT-91',
+      fillPct: 91,
+      bayAssignment: 'Row B-01',
+      sealed: true,
+    },
+    milestones: [],
+    documents: [],
+  },
+];
