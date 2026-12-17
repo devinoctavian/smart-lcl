@@ -1,4 +1,4 @@
-name: Smart LCL Workflow Lint
+name: Smart LCL Workflow Lint & Mobile Checks
 
 on:
   push:
@@ -18,3 +18,28 @@ jobs:
       - name: Run Smart LCL workflow linter
         shell: pwsh
         run: pwsh -File scripts/lint-workflow.ps1
+
+  mobile-checks:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Install mobile dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Run Vitest unit and RBAC suite
+        run: npm run test:run
