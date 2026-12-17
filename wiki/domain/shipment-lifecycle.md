@@ -1,6 +1,6 @@
 # Shipment Lifecycle & State Machine
 
-Compiled from [Sprint 2 PDF](../raw/sprint-2-users-storyboards-interfaces.pdf) and [Prototype v1](../raw/prototype-bright-ayu-v1.html).
+Compiled from [Sprint 2 PDF](../../raw/sprint-2-users-storyboards-interfaces.pdf) and [Prototype v1](../../raw/prototype-bright-ayu-v1.html).
 Related: [Personas & Interfaces](personas-and-interfaces.md) | [RBAC Matrix](rbac-matrix.md) | [Glossary](glossary.md).
 
 ---

@@ -1,6 +1,6 @@
 # Personas & Proposed Interfaces (Release 1)
 
-Compiled from [Sprint 2 PDF](../raw/sprint-2-users-storyboards-interfaces.pdf).
+Compiled from [Sprint 2 PDF](../../raw/sprint-2-users-storyboards-interfaces.pdf).
 See also: [RBAC Matrix](rbac-matrix.md) | [Shipment Lifecycle](shipment-lifecycle.md) | [Glossary](glossary.md).
 
 ---

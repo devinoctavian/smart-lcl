@@ -1,6 +1,6 @@
 # RBAC & Data Isolation Matrix (5 Roles)
 
-Source of truth: [Sprint 2 PDF, Pages 4–6](../raw/sprint-2-users-storyboards-interfaces.pdf).
+Source of truth: [Sprint 2 PDF, Pages 4–6](../../raw/sprint-2-users-storyboards-interfaces.pdf).
 Related: [Personas & Interfaces](personas-and-interfaces.md) | [Shipment Lifecycle](shipment-lifecycle.md).
 
 > **Core Security Principle:** Each user sees **only** the screens and data required for their operational responsibility. Every violation of the `DENY` or `MASKED` rules below is a release-blocking defect.
