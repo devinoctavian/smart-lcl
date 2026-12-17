@@ -33,4 +33,5 @@
 - [Epic 2 Spec: Warehouse Operator CFS Tablet](../specs/warehouse-cfs-tablet.md) — CFS Batam receiving, scan-measure, 20GP load plan & RBAC spec
 - [Epic 3 Spec: Customs Broker PPJK Desktop](../specs/customs-broker-desktop.md) — PPJK case queue, split-pane docs, HS correction, CEISA 4.0 & audit trail spec
 - [Epic 4 Spec: Malaysian Importer Mobile Web](../specs/importer-mobile-web.md) — No-install link, landed cost waterfall, duty payment, receipt photo & RBAC spec
+- [Epic 5 Spec: Platform Admin Operations Desktop](../specs/admin-operations-desktop.md) — KPIs, consolidator approvals, pricing rules, masked disputes & read-only customs spec
 - [Workflow Linter Script](../scripts/lint-workflow.ps1) — Automated checks for `AGENTS.md`, `raw/`, tokens JSON, skill frontmatter, and Markdown link integrity
