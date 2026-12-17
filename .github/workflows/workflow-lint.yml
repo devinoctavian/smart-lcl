@@ -1,0 +1,20 @@
+name: Smart LCL Workflow Lint
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  lint-workflow:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Smart LCL workflow linter
+        shell: pwsh
+        run: pwsh -File scripts/lint-workflow.ps1
