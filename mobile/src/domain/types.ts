@@ -170,3 +170,61 @@ export interface ImporterShipmentView {
   deliveryPhotoName: string | null;
   payoutTriggered: boolean;
 }
+
+export interface AdminShipmentView {
+  id: string;
+  corridor: string;
+  state: ShipmentState;
+  disputeStatus: 'NONE' | 'OPEN' | 'RESOLVED';
+  commodity: string;
+  declaredCbm: number | null;
+  measuredCbm: number | null;
+  quoteTotalMYR: number;
+  platformCommissionMYR: number;
+  customsReadOnly: true;
+}
+
+export interface ConsolidatorApplicant {
+  id: string;
+  companyName: string;
+  hub: string;
+  licenseCode: string;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+}
+
+export interface PricingRule {
+  id: string;
+  corridor: string;
+  ratePerCbmMYR: number;
+  commissionPct: number;
+  isQuietRoute: boolean;
+}
+
+export interface DisputeCase {
+  id: string;
+  shipmentId: string;
+  corridor: string;
+  issueType: 'SIZE_MISMATCH' | 'DAMAGE_CLAIM' | 'DELAY_FEE';
+  exporterClaim: string;
+  warehouseProof: string;
+  deltaLabel: string;
+  status: 'OPEN' | 'RESOLVED';
+  resolutionNote?: string;
+}
+
+export interface AdminKpiSummary {
+  utilisationPct: number;
+  shipmentsCount: number;
+  revenueMYR: number;
+  quietRoute: string;
+}
+
+export interface MonthlyAdminReport {
+  generatedAt: string;
+  utilisationPct: number;
+  shipmentsCount: number;
+  revenueMYR: number;
+  openDisputes: number;
+  approvedConsolidators: number;
+  csvRows: string[];
+}

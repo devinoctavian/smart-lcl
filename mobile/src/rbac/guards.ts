@@ -1,4 +1,5 @@
 import {
+  AdminShipmentView,
   BrokerShipmentView,
   ExporterShipmentView,
   ImporterShipmentView,
@@ -55,6 +56,18 @@ export function assertCanConfirmImporterReceipt(actor: RoleActor): void {
 }
 
 /**
+ * Enforces Platform Admin authority: only Platform Admins may approve consolidators,
+ * update pricing/commission rules, resolve disputes, or export platform reports.
+ */
+export function assertCanManageAdminOperations(actor: RoleActor): void {
+  if (actor.role !== 'ADMIN') {
+    throw new RbacForbiddenError(
+      `Role ${actor.role} cannot perform Platform Admin operations.`
+    );
+  }
+}
+
+/**
  * Projects a canonical ShipmentRecord into the strict RBAC-safe payload for the caller's role.
  * Throws RbacForbiddenError (403) when the caller is not authorized to view the shipment.
  */
@@ -76,12 +89,17 @@ export function projectShipmentForRole(
 ): ImporterShipmentView;
 export function projectShipmentForRole(
   shipment: ShipmentRecord,
+  actor: { id: string; role: 'ADMIN' }
+): AdminShipmentView;
+export function projectShipmentForRole(
+  shipment: ShipmentRecord,
   actor: RoleActor
 ):
   | ExporterShipmentView
   | WarehouseShipmentView
   | BrokerShipmentView
   | ImporterShipmentView
+  | AdminShipmentView
   | Record<string, unknown>;
 export function projectShipmentForRole(
   shipment: ShipmentRecord,
@@ -91,6 +109,7 @@ export function projectShipmentForRole(
   | WarehouseShipmentView
   | BrokerShipmentView
   | ImporterShipmentView
+  | AdminShipmentView
   | Record<string, unknown> {
   switch (actor.role) {
     case 'EXPORTER': {
@@ -211,12 +230,17 @@ export function listShipmentsForRole(
 ): ImporterShipmentView[];
 export function listShipmentsForRole(
   shipments: ShipmentRecord[],
+  actor: { id: string; role: 'ADMIN' }
+): AdminShipmentView[];
+export function listShipmentsForRole(
+  shipments: ShipmentRecord[],
   actor: RoleActor
 ): Array<
   | ExporterShipmentView
   | WarehouseShipmentView
   | BrokerShipmentView
   | ImporterShipmentView
+  | AdminShipmentView
   | Record<string, unknown>
 >;
 export function listShipmentsForRole(
@@ -227,6 +251,7 @@ export function listShipmentsForRole(
   | WarehouseShipmentView
   | BrokerShipmentView
   | ImporterShipmentView
+  | AdminShipmentView
   | Record<string, unknown>
 > {
   return shipments.flatMap((s) => {
