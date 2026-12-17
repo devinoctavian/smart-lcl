@@ -106,3 +106,27 @@ export interface ExporterShipmentView {
   milestones: TrackingMilestone[];
   documents: ShipmentDoc[];
 }
+
+export interface WarehouseShipmentView {
+  id: string;
+  commodity: string;
+  corridor: string;
+  declaredCbm: number;
+  measuredCbm: number | null;
+  weightKg: number;
+  state: ShipmentState;
+  containerLoadPlan: {
+    containerCode: string;
+    fillPct: number;
+    bayAssignment: string;
+    sealed: boolean;
+  };
+}
+
+export interface Container20GP {
+  code: string;
+  corridor: string;
+  capacityCbm: number;
+  sealed: boolean;
+  sealedAt: string | null;
+}

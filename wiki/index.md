@@ -16,6 +16,7 @@
 ## Sprint Summaries (`wiki/sprints/`)
 - [Sprint 2 Summary & Prototype Inventory](sprints/sprint-2-summary.md) — Sprint 2 PDF deliverables and 15-screen Bright AYU prototype audit
 - [Sprint 3 Summary: Epic 1 SME Exporter Mobile](sprints/sprint-3-exporter-mobile.md) — Expo React Native M3/Latitude implementation, 19 Vitest TDD checks, and QA status
+- [Sprint 4 Summary: Epic 2 Warehouse CFS Tablet](sprints/sprint-4-warehouse-tablet.md) — 20GP load plan, mismatch guard, Warehouse RBAC, 24 Vitest checks, and Tablet QA evidence
 
 ## Lint & Drift Audits (`wiki/lint/`)
 - [2026-12-18 Initial Lint Report](lint/2026-12-18-initial-lint.md) — Contradictions detected between Sprint 2 PDF and Bright AYU HTML prototype
@@ -27,4 +28,5 @@
 ## Specs & Automation (`specs/`, `scripts/`)
 - [Release 1 Vertical-Slice Roadmap](../specs/release-1-roadmap.md) — 5 role feature-branch epics (`Exporter`, `Warehouse CFS`, `Customs Broker`, `Importer`, `Admin`)
 - [Epic 1 Spec: SME Exporter Mobile App](../specs/exporter-mobile-m3.md) — Expo React Native spec & vertical tickets for Primary User
+- [Epic 2 Spec: Warehouse Operator CFS Tablet](../specs/warehouse-cfs-tablet.md) — CFS Batam receiving, scan-measure, 20GP load plan & RBAC spec
 - [Workflow Linter Script](../scripts/lint-workflow.ps1) — Automated checks for `AGENTS.md`, `raw/`, tokens JSON, skill frontmatter, and Markdown link integrity

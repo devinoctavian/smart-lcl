@@ -1,4 +1,9 @@
-import { ExporterShipmentView, ShipmentRecord, UserRole } from '../domain/types';
+import {
+  ExporterShipmentView,
+  ShipmentRecord,
+  UserRole,
+  WarehouseShipmentView,
+} from '../domain/types';
 
 export interface RoleActor {
   id: string;
@@ -26,6 +31,17 @@ export function assertCanEditFiledCustoms(actor: RoleActor): void {
 }
 
 /**
+ * Enforces CFS warehouse authority: only Warehouse Operators may edit 20GP load plans or seal containers.
+ */
+export function assertCanModifyWarehouseLoadPlan(actor: RoleActor): void {
+  if (actor.role !== 'WAREHOUSE') {
+    throw new RbacForbiddenError(
+      `Role ${actor.role} cannot modify CFS warehouse load plans or container seals.`
+    );
+  }
+}
+
+/**
  * Projects a canonical ShipmentRecord into the strict RBAC-safe payload for the caller's role.
  * Throws RbacForbiddenError (403) when the caller is not authorized to view the shipment.
  */
@@ -35,12 +51,16 @@ export function projectShipmentForRole(
 ): ExporterShipmentView;
 export function projectShipmentForRole(
   shipment: ShipmentRecord,
-  actor: RoleActor
-): ExporterShipmentView | Record<string, unknown>;
+  actor: { id: string; role: 'WAREHOUSE' }
+): WarehouseShipmentView;
 export function projectShipmentForRole(
   shipment: ShipmentRecord,
   actor: RoleActor
-): ExporterShipmentView | Record<string, unknown> {
+): ExporterShipmentView | WarehouseShipmentView | Record<string, unknown>;
+export function projectShipmentForRole(
+  shipment: ShipmentRecord,
+  actor: RoleActor
+): ExporterShipmentView | WarehouseShipmentView | Record<string, unknown> {
   switch (actor.role) {
     case 'EXPORTER': {
       if (shipment.exporterId !== actor.id) {
@@ -143,12 +163,16 @@ export function listShipmentsForRole(
 ): ExporterShipmentView[];
 export function listShipmentsForRole(
   shipments: ShipmentRecord[],
-  actor: RoleActor
-): Array<ExporterShipmentView | Record<string, unknown>>;
+  actor: { id: string; role: 'WAREHOUSE' }
+): WarehouseShipmentView[];
 export function listShipmentsForRole(
   shipments: ShipmentRecord[],
   actor: RoleActor
-): Array<ExporterShipmentView | Record<string, unknown>> {
+): Array<ExporterShipmentView | WarehouseShipmentView | Record<string, unknown>>;
+export function listShipmentsForRole(
+  shipments: ShipmentRecord[],
+  actor: RoleActor
+): Array<ExporterShipmentView | WarehouseShipmentView | Record<string, unknown>> {
   return shipments.flatMap((s) => {
     try {
       return [projectShipmentForRole(s, actor)];
