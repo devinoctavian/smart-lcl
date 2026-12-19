@@ -1,7 +1,7 @@
-# Smart LCL Design System — Material 3 + Flexport Latitude
+# Smart LCL Design System — Material 3 + Flexport Latitude (v2.0.0)
 
-Token files: [tokens.json](../../design-tokens/tokens.json) | [tokens.css](../../design-tokens/tokens.css).
-Related: [Personas & Interfaces](../domain/personas-and-interfaces.md) | [Sprint 2 Summary](../sprints/sprint-2-summary.md).
+Token files: [tokens.json](../../design-tokens/tokens.json) | [tokens.css](../../design-tokens/tokens.css) | [tokens.ts](../../mobile/src/theme/tokens.ts).
+Related: [Personas & Interfaces](../domain/personas-and-interfaces.md) | [Sprint 8 UI/UX Overhaul](../sprints/sprint-8-ui-ux-overhaul.md).
 
 ---
 
@@ -56,7 +56,22 @@ When migrating [prototype-bright-ayu-v1.html](../../raw/prototype-bright-ayu-v1.
 
 ---
 
-## 4. Figma MCP Integration Protocol
+## 4. Design System v2 Additions ("Maritime Fintech Precision")
+
+- **WCAG AA Contrast Fixes (Light Mode):** `secondary` refined to `#00708C` (5.68:1), `onSurfaceVariant` to `#52647A` (6.06:1), `tertiary`/`error` to `#B4232C` (6.53:1), and `mismatchAlert`/`disputed` foreground to `#A81D27` (6.34:1).
+- **Dark-Mode Status Tokens (`latitude.statusDark`):** Eliminates blinding light-mode pastel badges on `#0B111A` / `#101826` / `#162133` dark surfaces (all pairs >= 9.0:1 AA), paired with high-chroma `latitude.statusDot` indicators.
+- **Typography Pairing (Offline Metro Bundled):**
+  - Display / Headlines / KPIs: `Plus Jakarta Sans` (600/700/800)
+  - UI / Body / Dense Tables: `Inter` (400/500/600/700)
+  - IDs (`SLC-YYYY-NNNN`), HS Codes, CBM, MYR/IDR, PEB/Seal Numbers: `JetBrains Mono` (500/600) + `tabular-nums`
+- **Elevation, Glass & Gradients:** `system.elevation` (`level0`–`level3` + `brandGlow` via RN 0.88 `boxShadow`), `system.glass` (floating glass tab bar), and `system.gradients` (`maritimeHero`, `ayuSurface`, `alertStrip`).
+- **4 Signature SVG Visual Anchors:**
+  1. `MaritimeRouteMap` (Malacca/Johor Strait nautical chart with pulsing vessel beacon)
+  2. `ContainerBayVisualizer` (interactive 20GP ISO load map + dual CBM/kg gauges)
+  3. `LandedCostWaterfall` (buyer-only proportional stacked bar + itemized MYR ledger)
+  4. `AyuAvatar` (illustrated Bright AYU SVG character) + `MiniBarChart`, `DonutGauge`, `Sparkline`
+
+## 5. Figma MCP Integration Protocol
 
 When working from a Figma URL or design file:
 1. Load `.agents/skills/` + builtin `figma-design-to-code` **before** calling `get_design_context`.
