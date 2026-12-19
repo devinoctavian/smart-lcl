@@ -89,18 +89,20 @@ function EmbeddedAyuCard({
     return (
       <View style={[styles.richCard, { backgroundColor: warnPal.bg, borderColor: warnPal.border }]}>
         {card.docs.map((d) => (
-          <View key={d.id} style={styles.docCardRow}>
-            <Ionicons name="warning" size={16} color={warnPal.fg} />
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <Text numberOfLines={1} style={[M3Typography.labelMedium, { color: warnPal.fg, fontFamily: fonts.sansSemiBold }]}>
-                {d.name}
-              </Text>
-              <Text style={[M3Typography.labelSmall, { color: warnPal.fg, opacity: 0.85, fontFamily: fonts.monoMedium }]}>
-                {d.shipmentId} · {d.dueDate ?? 'Required'}
-              </Text>
+          <View key={d.id} style={styles.docCardWrap}>
+            <View style={styles.docCardRow}>
+              <Ionicons name="warning" size={16} color={warnPal.fg} />
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={[M3Typography.labelMedium, { color: warnPal.fg, fontFamily: fonts.sansSemiBold }]}>
+                  {d.name}
+                </Text>
+                <Text style={[M3Typography.labelSmall, { color: warnPal.fg, opacity: 0.85, fontFamily: fonts.monoMedium }]}>
+                  {d.shipmentId} · {d.dueDate ?? 'Required'}
+                </Text>
+              </View>
             </View>
             <PremiumButton
-              label="Upload"
+              label="Upload Form D"
               size="sm"
               variant="filled"
               onPress={() => onUploadDoc(d.id, d.name)}
@@ -426,6 +428,9 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: M3Shape.cornerFull,
     borderWidth: 1,
+  },
+  docCardWrap: {
+    gap: 8,
   },
   docCardRow: {
     flexDirection: 'row',

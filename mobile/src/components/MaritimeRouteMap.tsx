@@ -38,10 +38,9 @@ export function MaritimeRouteMap({
     return () => loop.stop();
   }, [pulse]);
 
-  // Cubic/quadratic route coordinates inside 360x140 viewBox
-  const p0 = { x: 58, y: 98 };
-  const pc = { x: 180, y: 42 };
-  const p1 = { x: 304, y: 70 };
+  const p0 = { x: 74, y: 98 };
+  const pc = { x: 180, y: 46 };
+  const p1 = { x: 274, y: 72 };
 
   const t = clamped;
   const inv = 1 - t;
@@ -73,7 +72,7 @@ export function MaritimeRouteMap({
         },
       ]}
     >
-      <Svg width="100%" height="100%" viewBox="0 0 360 140" preserveAspectRatio="xMidYMid slice">
+      <Svg width="100%" height="100%" viewBox="0 0 360 140" preserveAspectRatio="xMidYMid meet">
         <Defs>
           <LinearGradient id="seaGrad" x1="0" y1="0" x2="1" y2="1">
             <Stop offset="0" stopColor={seaTop} />
@@ -139,7 +138,7 @@ export function MaritimeRouteMap({
         <SvgText
           x={p0.x}
           y={p0.y + 22}
-          fontSize="10"
+          fontSize="9.5"
           fontWeight="700"
           fill={labelColor}
           textAnchor="middle"
@@ -149,7 +148,7 @@ export function MaritimeRouteMap({
         <SvgText
           x={p1.x}
           y={p1.y + 22}
-          fontSize="10"
+          fontSize="9.5"
           fontWeight="700"
           fill={labelColor}
           textAnchor="middle"
@@ -157,12 +156,13 @@ export function MaritimeRouteMap({
           {destination.toUpperCase()}
         </SvgText>
         <SvgText
-          x={140}
-          y={22}
-          fontSize="8.5"
+          x={180}
+          y={131}
+          fontSize="8"
           fontWeight="600"
           fill={labelColor}
-          opacity="0.55"
+          opacity="0.58"
+          textAnchor="middle"
         >
           MALACCA / JOHOR STRAIT
         </SvgText>
@@ -176,6 +176,7 @@ export function MaritimeRouteMap({
             {
               backgroundColor: mode === 'dark' ? 'rgba(7,17,30,0.82)' : 'rgba(255,255,255,0.92)',
               borderColor: colors.outlineVariant,
+              flexShrink: 0,
             },
           ]}
         >
@@ -188,6 +189,7 @@ export function MaritimeRouteMap({
             ]}
           />
           <Text
+            numberOfLines={1}
             style={[
               M3Typography.labelSmall,
               M3Typography.tabularNums,
@@ -201,18 +203,19 @@ export function MaritimeRouteMap({
           <View
             style={[
               styles.etaBadge,
-              { backgroundColor: '#0D2B4E' },
+              { backgroundColor: '#0D2B4E', flexShrink: 1, maxWidth: '56%' },
             ]}
           >
             <Ionicons name="time-outline" size={12} color="#00D4FF" />
             <Text
+              numberOfLines={1}
               style={[
                 M3Typography.labelSmall,
                 M3Typography.tabularNums,
                 { color: '#FFFFFF', fontFamily: fonts.sansSemiBold },
               ]}
             >
-              {etaLabel}
+              {etaLabel.replace(/^ETA\s+/i, 'ETA ').split('—')[0].trim()}
             </Text>
           </View>
         ) : null}

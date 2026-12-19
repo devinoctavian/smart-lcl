@@ -145,16 +145,14 @@ export default function DocumentsAndProfileScreen() {
                 </View>
                 <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                   <Text
-                    numberOfLines={1}
                     style={[M3Typography.titleSmall, { color: colors.onSurface, fontFamily: fonts.sansSemiBold }]}
                   >
                     {doc.name}
                   </Text>
                   <Text
-                    numberOfLines={1}
                     style={[M3Typography.bodySmall, M3Typography.tabularNums, { color: colors.onSurfaceVariant, fontFamily: fonts.sansRegular }]}
                   >
-                    {doc.shipmentId} · {doc.autoFilled ? 'Auto-filled by AYU' : doc.dueDate ?? 'Exporter upload'}
+                    {doc.shipmentId} · {doc.autoFilled ? 'Auto-filled' : doc.dueDate ?? 'Uploaded'}
                   </Text>
                 </View>
                 <StatusPill label={doc.status} tone={tone} />

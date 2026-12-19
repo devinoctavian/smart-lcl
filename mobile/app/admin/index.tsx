@@ -199,15 +199,18 @@ export default function PlatformAdminDesktopScreen() {
     {
       key: 'commodity',
       label: 'Cargo Detail',
-      minWidth: 175,
-      flex: 1.4,
+      minWidth: 190,
+      flex: 1.5,
       render: (r) => {
         const isMasked = r.commodity.includes('MASKED');
         return isMasked ? (
           <View style={[styles.maskedBadge, { backgroundColor: colors.surfaceContainer, borderColor: colors.outlineVariant }]}>
             <Ionicons name="lock-closed" size={11} color={colors.onSurfaceVariant} />
-            <Text style={[M3Typography.labelSmall, { color: colors.onSurfaceVariant, fontFamily: fonts.monoMedium }]}>
-              MASKED (No Dispute)
+            <Text
+              numberOfLines={1}
+              style={[M3Typography.labelSmall, { color: colors.onSurfaceVariant, fontFamily: fonts.monoMedium }]}
+            >
+              MASKED
             </Text>
           </View>
         ) : (
@@ -220,7 +223,7 @@ export default function PlatformAdminDesktopScreen() {
     {
       key: 'cbm',
       label: 'Decl / Meas CBM',
-      minWidth: 125,
+      minWidth: 130,
       align: 'right',
       render: (r) => (
         <Text style={[M3Typography.monoSmall, M3Typography.tabularNums, { color: r.declaredCbm === null ? colors.onSurfaceVariant : colors.onSurface, fontFamily: fonts.monoMedium }]}>
@@ -231,7 +234,7 @@ export default function PlatformAdminDesktopScreen() {
     {
       key: 'dispute',
       label: 'Dispute',
-      minWidth: 108,
+      minWidth: 148,
       align: 'center',
       render: (r) => (
         <StatusPill
@@ -243,7 +246,7 @@ export default function PlatformAdminDesktopScreen() {
     {
       key: 'customs',
       label: 'Customs',
-      minWidth: 120,
+      minWidth: 148,
       align: 'right',
       render: (r) => <StatusPill state={r.state} />,
     },
@@ -363,8 +366,8 @@ export default function PlatformAdminDesktopScreen() {
             title={`Quiet Route: ${kpis.quietRoute} at ${kpis.utilisationPct}% utilisation`}
             metricBadge={`${openDisputesCount} Open Disputes`}
             description={`${pendingConsolidatorsCount} consolidator applicants awaiting review. Review pricing or open dispute queue below.`}
-            actionLabel="Open Disputes"
-            onPressAction={() => setSection('disputes')}
+            actionLabel={section === 'disputes' ? undefined : 'Open Disputes'}
+            onPressAction={section === 'disputes' ? undefined : () => setSection('disputes')}
           />
 
           {/* OVERVIEW */}
@@ -401,7 +404,7 @@ export default function PlatformAdminDesktopScreen() {
                   value={String(openDisputesCount)}
                   delta={openDisputesCount > 0 ? 'Action' : 'Clear'}
                   deltaTone={openDisputesCount > 0 ? 'disputed' : 'delivered'}
-                  subtitle="Cargo unmasked only when open"
+                  subtitle="Masked unless open"
                   sparklineData={[4, 3, 5, 4, 3, openDisputesCount]}
                 />
               </View>
@@ -443,7 +446,7 @@ export default function PlatformAdminDesktopScreen() {
                   rowKey={(r) => r.id}
                   pinAccent={(r) => (r.disputeStatus === 'OPEN' ? LatitudeTokens.statusDot.disputed : undefined)}
                   density="compact"
-                  minTableWidth={760}
+                  minTableWidth={900}
                 />
               </SurfaceCard>
             </View>
@@ -719,7 +722,7 @@ export default function PlatformAdminDesktopScreen() {
                 rows={shipments}
                 rowKey={(r) => r.id}
                 density="compact"
-                minTableWidth={760}
+                minTableWidth={900}
               />
             </SurfaceCard>
           ) : null}

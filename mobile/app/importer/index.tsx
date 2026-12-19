@@ -153,16 +153,33 @@ export default function MalaysianImporterWebScreen() {
         {/* Maritime Live Hero */}
         <GradientHero variant="maritime" padding={20} gap={12}>
           <View style={styles.heroHead}>
-            <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
-              <Text
-                style={[
-                  M3Typography.monoSmall,
-                  M3Typography.tabularNums,
-                  { color: '#7AEBFF', fontFamily: fonts.monoSemiBold },
-                ]}
-              >
-                {shipment.id}
-              </Text>
+            <View style={{ gap: 3 }}>
+              <View style={styles.heroTopLine}>
+                <Text
+                  style={[
+                    M3Typography.monoSmall,
+                    M3Typography.tabularNums,
+                    { color: '#7AEBFF', fontFamily: fonts.monoSemiBold },
+                  ]}
+                >
+                  {shipment.id}
+                </Text>
+                <View style={styles.etaBox}>
+                  <Ionicons name="time-outline" size={12} color="#0D2B4E" />
+                  <Text
+                    numberOfLines={1}
+                    style={[
+                      M3Typography.labelSmall,
+                      M3Typography.tabularNums,
+                      { color: '#0D2B4E', fontFamily: fonts.monoSemiBold },
+                    ]}
+                  >
+                    {isDelivered
+                      ? 'Delivered'
+                      : shipment.etaLabel.replace(/^ETA\s+/i, '')}
+                  </Text>
+                </View>
+              </View>
               <Text
                 style={[
                   M3Typography.headlineSmall,
@@ -180,27 +197,17 @@ export default function MalaysianImporterWebScreen() {
                 {shipment.commodity} · {shipment.corridor}
               </Text>
             </View>
-            <View style={styles.etaBox}>
-              <Text style={[{ fontSize: 10, color: '#0D2B4E', fontFamily: fonts.sansBold }]}>
-                ETA
-              </Text>
-              <Text
-                style={[
-                  M3Typography.labelLarge,
-                  M3Typography.tabularNums,
-                  { color: '#0D2B4E', fontFamily: fonts.monoSemiBold },
-                ]}
-              >
-                {isDelivered ? 'Done' : shipment.etaLabel}
-              </Text>
-            </View>
           </View>
 
           <MaritimeRouteMap
             origin={origin}
             destination={destination}
             progressPct={shipment.progressPct}
-            etaLabel={isDelivered ? 'Delivered' : shipment.etaLabel}
+            etaLabel={
+              isDelivered
+                ? 'Delivered'
+                : shipment.etaLabel.split('—')[0].trim()
+            }
           />
         </GradientHero>
 
@@ -438,10 +445,9 @@ export default function MalaysianImporterWebScreen() {
                 {shipment.deliveryPhotoName ? 'Delivery Photo Attached' : 'Take or Upload Delivery Photo'}
               </Text>
               <Text
-                numberOfLines={1}
                 style={[M3Typography.labelSmall, { color: colors.onSurfaceVariant, fontFamily: fonts.monoMedium }]}
               >
-                {shipment.deliveryPhotoName ?? 'Tap to capture proof of goods received'}
+                {shipment.deliveryPhotoName ?? 'Tap to capture proof of delivery'}
               </Text>
             </View>
           </Pressable>
@@ -590,17 +596,23 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   heroHead: {
+    gap: 6,
+  },
+  heroTopLine: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 10,
+    gap: 8,
+    flexWrap: 'wrap',
   },
   etaBox: {
     backgroundColor: '#00D4FF',
-    borderRadius: M3Shape.cornerMedium,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
+    borderRadius: M3Shape.cornerFull,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    flexDirection: 'row',
     alignItems: 'center',
+    gap: 4,
   },
   cardHead: {
     flexDirection: 'row',
