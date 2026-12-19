@@ -33,7 +33,7 @@ interface WarehouseContextValue {
   flagMismatch: (id: string) => void;
   holdMismatchOutOfContainer: (id: string) => void;
   approveAndLoadLot: (id: string) => void;
-  sealContainer: () => boolean;
+  sealContainer: (sealNumber?: string) => boolean;
 }
 
 const WarehouseContext = createContext<WarehouseContextValue | null>(null);
@@ -142,13 +142,13 @@ export function WarehouseProvider({ children }: { children: React.ReactNode }) {
     );
   };
 
-  const sealContainer = (): boolean => {
+  const sealContainer = (sealNumber?: string): boolean => {
     assertCanModifyWarehouseLoadPlan(WAREHOUSE_ACTOR);
     if (!sealCheck.allowed || container.sealed) return false;
     setContainer((prev) => ({
       ...prev,
       sealed: true,
-      sealedAt: 'Sealed just now',
+      sealedAt: sealNumber ? `Seal ${sealNumber} · Just now` : 'Sealed just now',
     }));
     setLots((prev) =>
       prev.map((lot) =>
