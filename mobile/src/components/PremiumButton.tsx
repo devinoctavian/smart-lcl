@@ -110,6 +110,7 @@ export function PremiumButton({
       style={[
         fullWidth ? { width: '100%' } : null,
         webStyle({ cursor: isDisabled ? 'not-allowed' : 'pointer' }),
+        style,
       ]}
     >
       <Animated.View
@@ -117,6 +118,7 @@ export function PremiumButton({
           styles.button,
           variant === 'filled' || variant === 'danger' ? getElevationStyle('level1', mode) : null,
           {
+            width: '100%',
             minHeight,
             paddingHorizontal,
             backgroundColor: bg,
@@ -125,7 +127,6 @@ export function PremiumButton({
             opacity: isDisabled ? 0.5 : 1,
             transform: [{ scale }],
           },
-          style,
         ]}
       >
         {loading ? (

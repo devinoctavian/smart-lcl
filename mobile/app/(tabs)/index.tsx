@@ -77,7 +77,7 @@ export default function ExporterHomeScreen() {
       <AppTopBar
         currentRole="EXPORTER"
         title="Smart LCL"
-        subtitle="Ship Smart. Export Further."
+        subtitle="Cross-Border LCL"
         rightSlot={
           <Pressable
             onPress={openNotifications}
@@ -301,7 +301,6 @@ export default function ExporterHomeScreen() {
                   {liveShipment.id}
                 </Text>
                 <Text
-                  numberOfLines={1}
                   style={[M3Typography.bodySmall, { color: colors.onSurfaceVariant, fontFamily: fonts.sansRegular }]}
                 >
                   {liveShipment.commodity} · {liveShipment.corridor}
@@ -512,7 +511,6 @@ export default function ExporterHomeScreen() {
               <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                 <View style={styles.notifTop}>
                   <Text
-                    numberOfLines={1}
                     style={[M3Typography.labelLarge, { color: colors.onSurface, fontFamily: fonts.sansSemiBold, flex: 1 }]}
                   >
                     {n.title}

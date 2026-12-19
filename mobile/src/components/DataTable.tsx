@@ -58,7 +58,11 @@ export function DataTable<T>({
         },
       ]}
     >
-      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{ flexGrow: 1 }}
+      >
         <View style={{ minWidth: minTableWidth, flex: 1 }}>
           {/* Header */}
           <View

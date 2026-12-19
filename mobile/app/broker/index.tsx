@@ -337,7 +337,8 @@ export default function CustomsBrokerDesktopScreen() {
                   M3Typography.labelSmall,
                   M3Typography.tabularNums,
                   {
-                    color: active ? '#7AEBFF' : colors.onSurfaceVariant,
+                    color: active ? colors.onPrimary : colors.onSurfaceVariant,
+                    opacity: active ? 0.85 : 1,
                     fontFamily: fonts.monoSemiBold,
                   },
                 ]}

@@ -274,13 +274,12 @@ export default function ShipmentsScreen() {
                   >
                     <Ionicons name="warning" size={15} color={warnPal.fg} />
                     <Text
-                      numberOfLines={1}
                       style={[
                         M3Typography.labelSmall,
                         { color: warnPal.fg, fontFamily: fonts.sansSemiBold, flex: 1 },
                       ]}
                     >
-                      Missing: {missingDoc.name}
+                      Missing: {missingDoc.name.replace('Certificate of Origin (Form D)', 'Form D Cert')}
                     </Text>
                     <Text style={[M3Typography.labelSmall, { color: warnPal.fg, fontFamily: fonts.sansBold }]}>
                       Upload →

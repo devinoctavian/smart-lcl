@@ -267,14 +267,14 @@ export default function BookShipmentScreen() {
                           </View>
                         ) : null}
                         <Text style={[M3Typography.labelSmall, { color: colors.onSurfaceVariant, fontFamily: fonts.monoMedium }]}>
-                          {c.code}
+                          {c.code.split('—')[0].trim()}
                         </Text>
                       </View>
                       <Text style={[M3Typography.titleMedium, { color: colors.onSurface, fontFamily: fonts.sansBold }]}>
                         {c.corridor}
                       </Text>
                       <Text style={[M3Typography.bodySmall, { color: colors.onSurfaceVariant, fontFamily: fonts.sansRegular }]}>
-                        Cut-off {c.cutOffDate} · Transit {c.transitDays} · ★ 4.{9 - idx}
+                        Cut-off {c.cutOffDate} · {c.transitDays} · {`★\u00A04.${9 - idx}`}
                       </Text>
                     </View>
                     <View style={{ alignItems: 'flex-end' }}>
@@ -355,7 +355,7 @@ export default function BookShipmentScreen() {
                 />
                 <View style={styles.shareWrap}>
                   <HorizontalBarRow
-                    label="Your slice of 20GP (28.00 CBM)"
+                    label="20GP share (28 CBM)"
                     valueText={`${cbm.toFixed(2)} CBM (${ownSharePct}%)`}
                     pct={ownSharePct}
                     color={colors.secondary}
@@ -488,43 +488,55 @@ export default function BookShipmentScreen() {
                 </View>
                 <View style={[styles.savingsPill, { backgroundColor: statusPalette.delivered.bg, borderColor: statusPalette.delivered.border }]}>
                   <Text style={[{ fontSize: 11, color: statusPalette.delivered.fg, fontFamily: fonts.sansBold }, M3Typography.tabularNums]}>
-                    Save ~MYR {estimatedFclSavings.toFixed(0)} vs FCL
+                    Save ~MYR {Math.round(estimatedFclSavings).toLocaleString('en-US')} vs FCL
                   </Text>
                 </View>
               </View>
 
               <View style={[styles.quoteRows, { backgroundColor: colors.surfaceContainerLow, borderColor: colors.outlineVariant }]}>
                 <View style={styles.quoteLine}>
-                  <Text style={[M3Typography.bodyMedium, { color: colors.onSurfaceVariant, fontFamily: fonts.sansRegular }]}>
-                    Consolidation Freight ({cbm.toFixed(2)} × MYR {selectedContainer.ratePerCbmMYR.toFixed(2)})
+                  <Text style={[M3Typography.bodyMedium, { color: colors.onSurfaceVariant, fontFamily: fonts.sansRegular, flex: 1 }]}>
+                    Consolidation Freight ({cbm.toFixed(2)} × {selectedContainer.ratePerCbmMYR.toFixed(2)})
                   </Text>
-                  <Text style={[M3Typography.bodyMedium, M3Typography.tabularNums, { color: colors.onSurface, fontFamily: fonts.monoSemiBold }]}>
-                    MYR {estimatedFreight.toFixed(2)}
-                  </Text>
-                </View>
-                <View style={styles.quoteLine}>
-                  <Text style={[M3Typography.bodyMedium, { color: colors.onSurfaceVariant, fontFamily: fonts.sansRegular }]}>
-                    Est. Import Duty ({formDUploaded ? '0% ATIGA Form D' : '15% MFN w/o Form D'})
-                  </Text>
-                  <Text style={[M3Typography.bodyMedium, M3Typography.tabularNums, { color: formDUploaded ? LatitudeTokens.statusDot.delivered : colors.error, fontFamily: fonts.monoSemiBold }]}>
-                    MYR {estimatedDuty.toFixed(2)}
+                  <Text
+                    numberOfLines={1}
+                    style={[M3Typography.bodyMedium, M3Typography.tabularNums, { color: colors.onSurface, fontFamily: fonts.monoSemiBold, flexShrink: 0 }]}
+                  >
+                    {`MYR\u00A0${estimatedFreight.toFixed(2)}`}
                   </Text>
                 </View>
                 <View style={styles.quoteLine}>
-                  <Text style={[M3Typography.bodyMedium, { color: colors.onSurfaceVariant, fontFamily: fonts.sansRegular }]}>
-                    Est. Malaysia SST (10% · Buyer Paid)
+                  <Text style={[M3Typography.bodyMedium, { color: colors.onSurfaceVariant, fontFamily: fonts.sansRegular, flex: 1 }]}>
+                    Est. Import Duty ({formDUploaded ? '0% ATIGA Form D' : '15% MFN'})
                   </Text>
-                  <Text style={[M3Typography.bodyMedium, M3Typography.tabularNums, { color: colors.onSurfaceVariant, fontFamily: fonts.monoMedium }]}>
-                    MYR {estimatedSst.toFixed(2)}
+                  <Text
+                    numberOfLines={1}
+                    style={[M3Typography.bodyMedium, M3Typography.tabularNums, { color: formDUploaded ? LatitudeTokens.statusDot.delivered : colors.error, fontFamily: fonts.monoSemiBold, flexShrink: 0 }]}
+                  >
+                    {`MYR\u00A0${estimatedDuty.toFixed(2)}`}
+                  </Text>
+                </View>
+                <View style={styles.quoteLine}>
+                  <Text style={[M3Typography.bodyMedium, { color: colors.onSurfaceVariant, fontFamily: fonts.sansRegular, flex: 1 }]}>
+                    Est. Malaysia SST (10% · Buyer)
+                  </Text>
+                  <Text
+                    numberOfLines={1}
+                    style={[M3Typography.bodyMedium, M3Typography.tabularNums, { color: colors.onSurfaceVariant, fontFamily: fonts.monoMedium, flexShrink: 0 }]}
+                  >
+                    {`MYR\u00A0${estimatedSst.toFixed(2)}`}
                   </Text>
                 </View>
                 <View style={[styles.divider, { backgroundColor: colors.outlineVariant }]} />
                 <View style={styles.quoteLine}>
-                  <Text style={[M3Typography.titleSmall, { color: colors.onSurface, fontFamily: fonts.displayBold }]}>
+                  <Text style={[M3Typography.titleSmall, { color: colors.onSurface, fontFamily: fonts.displayBold, flex: 1 }]}>
                     Exporter Payable Now
                   </Text>
-                  <Text style={[M3Typography.titleLarge, M3Typography.tabularNums, { color: colors.primary, fontFamily: fonts.monoSemiBold }]}>
-                    MYR {estimatedFreight.toFixed(2)}
+                  <Text
+                    numberOfLines={1}
+                    style={[M3Typography.titleLarge, M3Typography.tabularNums, { color: colors.primary, fontFamily: fonts.monoSemiBold, flexShrink: 0 }]}
+                  >
+                    {`MYR\u00A0${estimatedFreight.toFixed(2)}`}
                   </Text>
                 </View>
               </View>
@@ -579,8 +591,8 @@ export default function BookShipmentScreen() {
             </SurfaceCard>
 
             <View style={styles.navActions}>
-              <PremiumButton label="Back" variant="outlined" onPress={() => setStep(1)} style={{ flex: 1 }} />
-              <PremiumButton label="Continue to Payment" iconRight="arrow-forward" onPress={() => setStep(3)} style={{ flex: 1.8 }} />
+              <PremiumButton label="Back" variant="outlined" onPress={() => setStep(1)} style={{ width: 92 }} />
+              <PremiumButton label="Continue to Payment" iconRight="arrow-forward" onPress={() => setStep(3)} style={{ flex: 1 }} />
             </View>
           </View>
         ) : null}
@@ -640,12 +652,12 @@ export default function BookShipmentScreen() {
             </SurfaceCard>
 
             <View style={styles.navActions}>
-              <PremiumButton label="Back" variant="outlined" onPress={() => setStep(2)} style={{ flex: 1 }} />
+              <PremiumButton label="Back" variant="outlined" onPress={() => setStep(2)} style={{ width: 92 }} />
               <PremiumButton
                 label="Confirm & Pay"
                 icon="lock-closed-outline"
                 onPress={handleConfirmBook}
-                style={{ flex: 1.8 }}
+                style={{ flex: 1 }}
               />
             </View>
           </View>
@@ -730,6 +742,7 @@ const styles = StyleSheet.create({
   navActions: {
     flexDirection: 'row',
     gap: 10,
+    width: '100%',
   },
   savingsPill: {
     paddingHorizontal: 9,
