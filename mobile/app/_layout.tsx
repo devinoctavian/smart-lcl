@@ -3,6 +3,7 @@ import { Stack } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { ThemeProvider, useM3Theme } from '../src/theme/ThemeContext';
+import { ToastProvider } from '../src/components/ToastProvider';
 import { ExporterProvider } from '../src/state/ExporterStore';
 import { WarehouseProvider } from '../src/state/WarehouseStore';
 import { BrokerProvider } from '../src/state/BrokerStore';
@@ -39,7 +40,9 @@ export default function RootLayout() {
             <BrokerProvider>
               <ImporterProvider>
                 <AdminProvider>
-                  <RootStack />
+                  <ToastProvider>
+                    <RootStack />
+                  </ToastProvider>
                 </AdminProvider>
               </ImporterProvider>
             </BrokerProvider>
