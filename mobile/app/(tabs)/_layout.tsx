@@ -1,60 +1,74 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { RoleSwitcherButton } from '../../src/components/RoleSwitcherModal';
+import { useExporterStore } from '../../src/state/ExporterStore';
 import { useM3Theme } from '../../src/theme/ThemeContext';
+import { getElevationStyle } from '../../src/theme/elevation';
+import { webStyle } from '../../src/theme/webStyles';
 import { LatitudeTokens, M3Shape, M3Typography } from '../../src/theme/tokens';
 
-function HeaderActions() {
-  const { mode, colors, toggleTheme } = useM3Theme();
+function TabIcon({
+  focused,
+  activeName,
+  inactiveName,
+  color,
+  badgeCount,
+}: {
+  focused: boolean;
+  activeName: keyof typeof Ionicons.glyphMap;
+  inactiveName: keyof typeof Ionicons.glyphMap;
+  color: string | undefined;
+  badgeCount?: number;
+}) {
+  const { colors } = useM3Theme();
   return (
-    <View style={styles.headerActionsRow}>
-      <RoleSwitcherButton currentRole="EXPORTER" />
-      <Pressable
-        onPress={toggleTheme}
-        accessibilityRole="button"
-        accessibilityLabel="Toggle color theme"
-        style={styles.headerAction}
-      >
-        <Ionicons
-          name={mode === 'light' ? 'moon-outline' : 'sunny-outline'}
-          size={20}
-          color={colors.onSurface}
-        />
-        <Text style={[styles.headerActionText, { color: colors.onSurfaceVariant }]}>
-          {mode === 'light' ? 'Dark' : 'Light'}
-        </Text>
-      </Pressable>
+    <View
+      style={[
+        styles.iconPill,
+        focused ? { backgroundColor: colors.primaryContainer } : null,
+      ]}
+    >
+      <Ionicons
+        name={focused ? activeName : inactiveName}
+        size={20}
+        color={focused ? colors.onPrimaryContainer : color}
+      />
+      {badgeCount && badgeCount > 0 ? (
+        <View style={[styles.dotBadge, { backgroundColor: LatitudeTokens.statusDot.mismatchAlert }]} />
+      ) : null}
     </View>
   );
 }
 
 export default function TabsLayout() {
-  const { colors } = useM3Theme();
+  const { mode, colors, glass, fonts } = useM3Theme();
+  const { missingDocs } = useExporterStore();
 
   return (
     <Tabs
       screenOptions={{
-        headerStyle: { backgroundColor: colors.surface },
-        headerTintColor: colors.onSurface,
-        headerTitleStyle: { ...M3Typography.titleMedium, color: colors.onSurface },
-        headerShadowVisible: false,
-        headerRight: () => <HeaderActions />,
-        tabBarActiveTintColor: colors.primary,
+        headerShown: false,
+        tabBarActiveTintColor: colors.onSurface,
         tabBarInactiveTintColor: colors.onSurfaceVariant,
-        tabBarStyle: {
-          backgroundColor: colors.surface,
-          borderTopColor: colors.outlineVariant,
-          height: 64,
-          paddingBottom: 6,
-          paddingTop: 6,
-        },
+        tabBarStyle: [
+          styles.floatingTabBar,
+          getElevationStyle('level2', mode),
+          webStyle({ backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)' }),
+          {
+            backgroundColor: glass.bg,
+            borderColor: glass.border,
+          },
+        ],
         tabBarItemStyle: {
-          minHeight: LatitudeTokens.density.minTouchTarget,
+          minHeight: 54,
+          paddingTop: 4,
+          paddingBottom: 2,
         },
         tabBarLabelStyle: {
           ...M3Typography.labelSmall,
+          fontSize: 10.5,
+          fontFamily: fonts.sansSemiBold,
         },
       }}
     >
@@ -62,9 +76,13 @@ export default function TabsLayout() {
         name="index"
         options={{
           title: 'Home',
-          headerTitle: 'Smart LCL · Exporter',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="home-outline" size={size} color={typeof color === 'string' ? color : undefined} />
+          tabBarIcon: ({ focused, color }) => (
+            <TabIcon
+              focused={focused}
+              activeName="home"
+              inactiveName="home-outline"
+              color={typeof color === 'string' ? color : undefined}
+            />
           ),
         }}
       />
@@ -72,9 +90,13 @@ export default function TabsLayout() {
         name="shipments"
         options={{
           title: 'Shipments',
-          headerTitle: 'My Shipments',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="cube-outline" size={size} color={typeof color === 'string' ? color : undefined} />
+          tabBarIcon: ({ focused, color }) => (
+            <TabIcon
+              focused={focused}
+              activeName="cube"
+              inactiveName="cube-outline"
+              color={typeof color === 'string' ? color : undefined}
+            />
           ),
         }}
       />
@@ -82,9 +104,13 @@ export default function TabsLayout() {
         name="book"
         options={{
           title: 'Book',
-          headerTitle: 'Quote & Book LCL',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="add-circle-outline" size={size} color={typeof color === 'string' ? color : undefined} />
+          tabBarIcon: ({ focused, color }) => (
+            <TabIcon
+              focused={focused}
+              activeName="add-circle"
+              inactiveName="add-circle-outline"
+              color={typeof color === 'string' ? color : undefined}
+            />
           ),
         }}
       />
@@ -92,9 +118,13 @@ export default function TabsLayout() {
         name="ayu"
         options={{
           title: 'AYU',
-          headerTitle: 'AYU Assistant',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="sparkles-outline" size={size} color={typeof color === 'string' ? color : undefined} />
+          tabBarIcon: ({ focused, color }) => (
+            <TabIcon
+              focused={focused}
+              activeName="sparkles"
+              inactiveName="sparkles-outline"
+              color={typeof color === 'string' ? color : undefined}
+            />
           ),
         }}
       />
@@ -102,9 +132,14 @@ export default function TabsLayout() {
         name="documents"
         options={{
           title: 'Docs',
-          headerTitle: 'Documents & Profile',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="document-text-outline" size={size} color={typeof color === 'string' ? color : undefined} />
+          tabBarIcon: ({ focused, color }) => (
+            <TabIcon
+              focused={focused}
+              activeName="document-text"
+              inactiveName="document-text-outline"
+              color={typeof color === 'string' ? color : undefined}
+              badgeCount={missingDocs.length}
+            />
           ),
         }}
       />
@@ -113,33 +148,36 @@ export default function TabsLayout() {
 }
 
 const styles = StyleSheet.create({
-  headerActionsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingRight: 4,
-  },
-  roleSwitchBtn: {
-    minHeight: LatitudeTokens.density.minTouchTarget - 8,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    borderRadius: M3Shape.cornerFull,
+  floatingTabBar: {
+    position: 'absolute',
+    left: 12,
+    right: 12,
+    bottom: 12,
+    height: 66,
+    borderRadius: 22,
     borderWidth: 1,
+    paddingHorizontal: 6,
+    paddingBottom: 4,
+    paddingTop: 2,
+    maxWidth: 536,
+    alignSelf: 'center',
   },
-  headerAction: {
-    minWidth: LatitudeTokens.density.minTouchTarget,
-    minHeight: LatitudeTokens.density.minTouchTarget,
-    paddingHorizontal: 12,
-    flexDirection: 'row',
+  iconPill: {
+    width: 48,
+    height: 30,
+    borderRadius: M3Shape.cornerFull,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 5,
-    borderRadius: M3Shape.cornerFull,
+    position: 'relative',
   },
-  headerActionText: {
-    ...M3Typography.labelMedium,
+  dotBadge: {
+    position: 'absolute',
+    top: 4,
+    right: 10,
+    width: 8,
+    height: 8,
+    borderRadius: 99,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
   },
 });

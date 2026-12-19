@@ -10,12 +10,57 @@ import {
 import { listShipmentsForRole, RoleActor } from '../rbac/guards';
 import { AyuReply, getAyuReply } from '../services/ayuAssistant';
 
+export type AyuRichCard =
+  | {
+      type: 'quote';
+      corridor: string;
+      cbm: number;
+      ratePerCbmMYR: number;
+      totalMYR: number;
+      cutOffDate: string;
+      fillPct: number;
+    }
+  | {
+      type: 'hs_code';
+      commodity: string;
+      hsCode: string;
+      mfnPct: number;
+      atigaPct: number;
+      note: string;
+    }
+  | {
+      type: 'docs_checklist';
+      docs: { id: string; name: string; shipmentId: string; status: ShipmentDoc['status']; dueDate?: string }[];
+    }
+  | {
+      type: 'shipment_status';
+      shipmentId: string;
+      corridor: string;
+      progressPct: number;
+      etaLabel: string;
+      locationLabel: string;
+      state: ExporterShipmentView['state'];
+    };
+
 export interface ChatMessage {
   id: string;
   sender: 'user' | 'ayu';
   text: string;
+  timestamp?: string;
   actionRoute?: '/shipments' | '/book' | '/documents';
   actionLabel?: string;
+  card?: AyuRichCard;
+}
+
+export interface ExporterNotification {
+  id: string;
+  category: 'doc' | 'transit' | 'customs' | 'payout';
+  title: string;
+  body: string;
+  shipmentId?: string;
+  time: string;
+  route: '/shipments' | '/documents' | '/book' | '/ayu';
+  urgent?: boolean;
 }
 
 interface ExporterContextValue {
@@ -26,6 +71,11 @@ interface ExporterContextValue {
   missingDocs: ShipmentDoc[];
   containers: ContainerMatch[];
   chatMessages: ChatMessage[];
+  notifications: ExporterNotification[];
+  unreadNotificationsCount: number;
+  markAllNotificationsRead: () => void;
+  pendingAyuPrompt: string | null;
+  setPendingAyuPrompt: (prompt: string | null) => void;
   uploadDocument: (docId: string) => void;
   bookShipment: (input: {
     commodity: string;
@@ -41,13 +91,21 @@ const ExporterContext = createContext<ExporterContextValue | null>(null);
 
 const EXPORTER_ACTOR: RoleActor = { id: RINA_PROFILE.id, role: 'EXPORTER' };
 
+function formatTimeNow(): string {
+  const now = new Date();
+  return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+}
+
 export function ExporterProvider({ children }: { children: React.ReactNode }) {
   const [records, setRecords] = useState<ShipmentRecord[]>(SEED_SHIPMENTS);
+  const [notificationsRead, setNotificationsRead] = useState(false);
+  const [pendingAyuPrompt, setPendingAyuPrompt] = useState<string | null>(null);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
     {
       id: 'msg-init-1',
       sender: 'ayu',
-      text: 'Hi Rina! Your 1.20 CBM batik shipment SLC-2026-0412 is in transit to Pasir Gudang. SLC-2026-0311 still needs a Certificate of Origin (Form D).',
+      timestamp: '09:00',
+      text: 'Hi Rina! Your 1.20 CBM batik shipment SLC-2026-0412 is in transit to Pasir Gudang. SLC-2026-0311 still needs a Certificate of Origin (Form D) to lock in 0% ATIGA duty.',
       actionRoute: '/documents',
       actionLabel: 'Review Required Docs',
     },
@@ -67,6 +125,57 @@ export function ExporterProvider({ children }: { children: React.ReactNode }) {
     () => allDocuments.filter((d) => d.status === 'Required'),
     [allDocuments]
   );
+
+  const notifications = useMemo<ExporterNotification[]>(() => {
+    const items: ExporterNotification[] = [];
+    for (const d of missingDocs) {
+      items.push({
+        id: `notif-doc-${d.id}`,
+        category: 'doc',
+        title: `Action Needed · ${d.name}`,
+        body: `${d.shipmentId} requires this document (${d.dueDate ?? 'before cut-off'}) for 0% ATIGA preferential duty.`,
+        shipmentId: d.shipmentId,
+        time: '12m ago',
+        route: '/documents',
+        urgent: true,
+      });
+    }
+    const transit = shipments.find((s) => s.state === 'IN_TRANSIT');
+    if (transit) {
+      items.push({
+        id: `notif-tr-${transit.id}`,
+        category: 'transit',
+        title: `Vessel Update · ${transit.id}`,
+        body: `${transit.locationLabel} (${transit.progressPct}% route completed · ${transit.etaLabel}).`,
+        shipmentId: transit.id,
+        time: '1h ago',
+        route: '/shipments',
+      });
+    }
+    items.push({
+      id: 'notif-spot-btm',
+      category: 'customs',
+      title: 'Batam → Pasir Gudang 87% Full',
+      body: 'Shared 20GP closing Dec 22 at MYR 95.00/CBM. Lock space early to keep this week’s sailing.',
+      time: '3h ago',
+      route: '/book',
+    });
+    const delivered = shipments.find((s) => s.state === 'DELIVERED_PAID_OUT');
+    if (delivered) {
+      items.push({
+        id: `notif-pay-${delivered.id}`,
+        category: 'payout',
+        title: `Delivered & Settled · ${delivered.id}`,
+        body: `MYR ${delivered.quoteTotalMYR.toFixed(2)} shipment confirmed received by buyer.`,
+        shipmentId: delivered.id,
+        time: 'Yesterday',
+        route: '/shipments',
+      });
+    }
+    return items;
+  }, [missingDocs, shipments]);
+
+  const unreadNotificationsCount = notificationsRead ? 0 : notifications.length;
 
   const uploadDocument = (docId: string) => {
     setRecords((prev) =>
@@ -165,6 +274,7 @@ export function ExporterProvider({ children }: { children: React.ReactNode }) {
     };
 
     setRecords((prev) => [newRecord, ...prev]);
+    setNotificationsRead(false);
     return listShipmentsForRole([newRecord], EXPORTER_ACTOR)[0] as ExporterShipmentView;
   };
 
@@ -172,15 +282,18 @@ export function ExporterProvider({ children }: { children: React.ReactNode }) {
     const trimmed = text.trim();
     if (!trimmed) return;
     const reply: AyuReply = getAyuReply(trimmed, shipments);
+    const ts = formatTimeNow();
     setChatMessages((prev) => [
       ...prev,
-      { id: `u-${Date.now()}`, sender: 'user', text: trimmed },
+      { id: `u-${Date.now()}`, sender: 'user', text: trimmed, timestamp: ts },
       {
         id: `a-${Date.now() + 1}`,
         sender: 'ayu',
         text: reply.text,
+        timestamp: ts,
         actionRoute: reply.actionRoute,
         actionLabel: reply.actionLabel,
+        card: (reply as AyuReply & { card?: AyuRichCard }).card,
       },
     ]);
   };
@@ -195,6 +308,11 @@ export function ExporterProvider({ children }: { children: React.ReactNode }) {
         missingDocs,
         containers: MATCHED_CONTAINERS,
         chatMessages,
+        notifications,
+        unreadNotificationsCount,
+        markAllNotificationsRead: () => setNotificationsRead(true),
+        pendingAyuPrompt,
+        setPendingAyuPrompt,
         uploadDocument,
         bookShipment,
         sendAyuMessage,
