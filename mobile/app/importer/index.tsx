@@ -1,19 +1,34 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { M3Button } from '../../src/components/M3Button';
-import { M3Card } from '../../src/components/M3Card';
-import { RoleSwitcherButton } from '../../src/components/RoleSwitcherModal';
+import { AppTopBar } from '../../src/components/AppTopBar';
+import { BottomSheetModal } from '../../src/components/BottomSheetModal';
+import { GradientHero } from '../../src/components/GradientHero';
+import { LandedCostWaterfall } from '../../src/components/LandedCostWaterfall';
+import { MaritimeRouteMap } from '../../src/components/MaritimeRouteMap';
+import { PremiumButton } from '../../src/components/PremiumButton';
 import { ScreenShell } from '../../src/components/ScreenShell';
-import { StatusBadge } from '../../src/components/StatusBadge';
+import { StatusPill } from '../../src/components/StatusPill';
+import { SurfaceCard } from '../../src/components/SurfaceCard';
+import { useToast } from '../../src/components/ToastProvider';
 import { round2 } from '../../src/domain/calculations';
+import { ShipmentDoc } from '../../src/domain/types';
 import { useImporterStore } from '../../src/state/ImporterStore';
 import { useM3Theme } from '../../src/theme/ThemeContext';
+import { webStyle } from '../../src/theme/webStyles';
 import { LatitudeTokens, M3Shape, M3Typography } from '../../src/theme/tokens';
 
+const MALAYSIA_RAILS = [
+  { id: 'fpx-mbb', label: 'FPX · Maybank2u', sub: 'Instant Malaysia transfer', icon: 'business-outline' as const },
+  { id: 'fpx-cimb', label: 'FPX · CIMB Clicks', sub: 'Instant Malaysia transfer', icon: 'business-outline' as const },
+  { id: 'fpx-pbb', label: 'FPX · Public Bank', sub: 'Instant Malaysia transfer', icon: 'business-outline' as const },
+  { id: 'card', label: 'Corporate Card', sub: 'Visa / Mastercard MYR', icon: 'card-outline' as const },
+];
+
 export default function MalaysianImporterWebScreen() {
-  const { mode, colors, toggleTheme } = useM3Theme();
+  const { mode, colors, statusPalette, fonts } = useM3Theme();
+  const { showToast } = useToast();
   const {
     shipment,
     linkToken,
@@ -23,478 +38,667 @@ export default function MalaysianImporterWebScreen() {
     confirmReceipt,
   } = useImporterStore();
 
+  const [paymentSheetOpen, setPaymentSheetOpen] = useState(false);
+  const [selectedRail, setSelectedRail] = useState(MALAYSIA_RAILS[0].id);
+  const [previewDoc, setPreviewDoc] = useState<ShipmentDoc | null>(null);
+  const [docsExpanded, setDocsExpanded] = useState(true);
+
   const dutiesDueMYR = round2(
     shipment.landedCost.importDutyMYR + shipment.landedCost.sstMYR
   );
+  const [origin, destination] = shipment.corridor.includes('→')
+    ? shipment.corridor.split('→').map((s) => s.trim())
+    : ['Batam', 'Pasir Gudang'];
+
+  const isDelivered = shipment.state === 'DELIVERED_PAID_OUT';
+
+  const handleCopyLink = () => {
+    showToast({
+      tone: 'info',
+      title: 'Tracking Link Copied',
+      description: `smartlcl.app/t/${linkToken}`,
+    });
+  };
+
+  const handleConfirmPayment = () => {
+    payDuties();
+    setPaymentSheetOpen(false);
+    showToast({
+      tone: 'success',
+      title: `Duties Paid · MYR ${dutiesDueMYR.toFixed(2)}`,
+      description: `Digital receipt DUTY-MY-${shipment.id.slice(-4)} ready.`,
+    });
+  };
+
+  const handleAttachPhoto = () => {
+    attachDeliveryPhoto('IMG_KL_BOUTIQUE_0412.jpg');
+    showToast({
+      tone: 'success',
+      title: 'Delivery Photo Attached',
+      description: 'IMG_KL_BOUTIQUE_0412.jpg ready for receipt confirmation.',
+    });
+  };
+
+  const handleConfirmReceipt = () => {
+    const ok = confirmReceipt();
+    if (ok) {
+      showToast({
+        tone: 'success',
+        title: 'Receipt Confirmed',
+        description: 'Shipment marked delivered and exporter payout released.',
+      });
+    }
+  };
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.surfaceDim }]}>
-      {/* No-Install Mobile Web Top Bar */}
-      <View
-        style={[
-          styles.topBar,
-          {
-            backgroundColor: colors.surface,
-            borderBottomColor: colors.outlineVariant,
-          },
-        ]}
-      >
-        <View style={styles.titleBlock}>
-          <Text
+      <AppTopBar
+        currentRole="IMPORTER"
+        title="Smart LCL"
+        subtitle={`Tracking Link · ${linkToken}`}
+        showThemeToggle
+        minimalWorkspaceIcon
+        rightSlot={
+          <Pressable
+            onPress={handleCopyLink}
+            accessibilityRole="button"
+            accessibilityLabel="Copy tracking link"
             style={[
-              M3Typography.titleSmall,
-              M3Typography.tabularNums,
-              { color: colors.onSurface },
+              styles.copyBtn,
+              webStyle({ cursor: 'pointer' }),
+              {
+                backgroundColor: colors.surfaceContainerLow,
+                borderColor: colors.outlineVariant,
+              },
             ]}
           >
-            Your shipment {shipment.id}
-          </Text>
+            <Ionicons name="share-outline" size={16} color={colors.onSurface} />
+          </Pressable>
+        }
+      />
+
+      <ScreenShell maxWidth={520} paddingBottom={48}>
+        {/* Verified Link Trust Pill */}
+        <View style={styles.trustRow}>
+          <View
+            style={[
+              styles.verifiedChip,
+              {
+                backgroundColor: statusPalette.delivered.bg,
+                borderColor: statusPalette.delivered.border,
+              },
+            ]}
+          >
+            <Ionicons name="lock-closed" size={12} color={statusPalette.delivered.fg} />
+            <Text
+              style={[
+                M3Typography.labelSmall,
+                { color: statusPalette.delivered.fg, fontFamily: fonts.sansBold },
+              ]}
+            >
+              Verified No-Install Buyer Link
+            </Text>
+          </View>
           <Text
             style={[
               M3Typography.labelSmall,
               M3Typography.tabularNums,
-              { color: colors.onSurfaceVariant },
+              { color: colors.onSurfaceVariant, fontFamily: fonts.monoMedium },
             ]}
           >
-            No-Install Link · {linkToken}
+            {linkToken}
           </Text>
         </View>
 
-        <View style={styles.topActions}>
-          <RoleSwitcherButton currentRole="IMPORTER" />
-          <View style={[styles.rbacPill, { backgroundColor: colors.secondaryContainer }]}>
-            <Text style={[M3Typography.labelSmall, { color: colors.onSecondaryContainer }]}>
-              Importer RBAC
-            </Text>
-          </View>
-          <Pressable
-            onPress={toggleTheme}
-            accessibilityRole="button"
-            accessibilityLabel="Toggle color theme"
-            style={styles.themeBtn}
-          >
-            <Ionicons
-              name={mode === 'light' ? 'moon-outline' : 'sunny-outline'}
-              size={20}
-              color={colors.onSurface}
-            />
-            <Text style={[M3Typography.labelMedium, { color: colors.onSurfaceVariant }]}>
-              {mode === 'light' ? 'Dark' : 'Light'}
-            </Text>
-          </Pressable>
-        </View>
-      </View>
-
-      <ScreenShell>
-        {/* 1. Live Vessel Position & ETA */}
-        <M3Card>
-          <View style={styles.rowBetween}>
-            <View style={styles.flex1}>
-              <Text style={[M3Typography.titleMedium, { color: colors.onSurface }]}>
-                {shipment.state === 'DELIVERED_PAID_OUT'
-                  ? `${shipment.id} delivered`
-                  : `${shipment.id} is on the vessel`}
+        {/* Maritime Live Hero */}
+        <GradientHero variant="maritime" padding={20} gap={12}>
+          <View style={styles.heroHead}>
+            <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
+              <Text
+                style={[
+                  M3Typography.monoSmall,
+                  M3Typography.tabularNums,
+                  { color: '#7AEBFF', fontFamily: fonts.monoSemiBold },
+                ]}
+              >
+                {shipment.id}
               </Text>
-              <Text style={[M3Typography.bodySmall, { color: colors.onSurfaceVariant }]}>
+              <Text
+                style={[
+                  M3Typography.headlineSmall,
+                  { color: '#FFFFFF', fontFamily: fonts.displayExtraBold },
+                ]}
+              >
+                {isDelivered ? 'Delivered Safely' : 'Arriving Soon'}
+              </Text>
+              <Text
+                style={[
+                  M3Typography.bodySmall,
+                  { color: 'rgba(255,255,255,0.82)', fontFamily: fonts.sansRegular },
+                ]}
+              >
                 {shipment.commodity} · {shipment.corridor}
               </Text>
             </View>
-            <StatusBadge state={shipment.state} />
-          </View>
-
-          <View style={[styles.progressTrack, { backgroundColor: colors.outlineVariant }]}>
-            <View
-              style={[
-                styles.progressFill,
-                {
-                  width: `${shipment.progressPct}%`,
-                  backgroundColor:
-                    shipment.state === 'DELIVERED_PAID_OUT'
-                      ? LatitudeTokens.containerFill.nearFull
-                      : colors.secondary,
-                },
-              ]}
-            />
-          </View>
-
-          <View style={styles.rowBetween}>
-            <Text
-              style={[
-                M3Typography.titleSmall,
-                M3Typography.tabularNums,
-                { color: colors.secondary },
-              ]}
-            >
-              {shipment.etaLabel}
-            </Text>
-            <Text style={[M3Typography.bodySmall, { color: colors.onSurfaceVariant }]}>
-              {shipment.locationLabel}
-            </Text>
-          </View>
-
-          {shipment.milestones.map((m, idx) => (
-            <View key={`${m.text}-${idx}`} style={styles.milestoneRow}>
-              <View
-                style={[
-                  styles.dot,
-                  {
-                    backgroundColor: m.live
-                      ? colors.error
-                      : m.done
-                      ? colors.secondary
-                      : colors.outlineVariant,
-                  },
-                ]}
-              />
-              <View style={styles.flex1}>
-                <Text style={[M3Typography.bodySmall, { color: colors.onSurface }]}>
-                  {m.text}
-                </Text>
-              </View>
+            <View style={styles.etaBox}>
+              <Text style={[{ fontSize: 10, color: '#0D2B4E', fontFamily: fonts.sansBold }]}>
+                ETA
+              </Text>
               <Text
                 style={[
-                  M3Typography.labelSmall,
+                  M3Typography.labelLarge,
                   M3Typography.tabularNums,
-                  { color: colors.onSurfaceVariant },
+                  { color: '#0D2B4E', fontFamily: fonts.monoSemiBold },
                 ]}
               >
-                {m.time}
+                {isDelivered ? 'Done' : shipment.etaLabel}
               </Text>
             </View>
-          ))}
-        </M3Card>
-
-        {/* 2. Landed Cost + Shared Documents */}
-        <M3Card>
-          <Text style={[M3Typography.titleMedium, { color: colors.onSurface }]}>
-            Landed cost + documents
-          </Text>
-
-          {[
-            ['Freight', shipment.landedCost.freightMYR],
-            ['Import duty', shipment.landedCost.importDutyMYR],
-            ['Sales tax (SST)', shipment.landedCost.sstMYR],
-          ].map(([label, amt]) => (
-            <View
-              key={label as string}
-              style={[styles.spaciousLine, { borderBottomColor: colors.outlineVariant }]}
-            >
-              <Text style={[M3Typography.bodyMedium, { color: colors.onSurfaceVariant }]}>
-                {label}
-              </Text>
-              <Text
-                style={[
-                  M3Typography.titleSmall,
-                  M3Typography.tabularNums,
-                  { color: colors.onSurface },
-                ]}
-              >
-                MYR {(amt as number).toFixed(2)}
-              </Text>
-            </View>
-          ))}
-
-          <View style={styles.totalRow}>
-            <Text style={[M3Typography.titleMedium, { color: colors.onSurface }]}>
-              Total landed cost
-            </Text>
-            <Text
-              style={[
-                M3Typography.titleLarge,
-                M3Typography.tabularNums,
-                { color: colors.primary },
-              ]}
-            >
-              MYR {shipment.landedCost.totalMYR.toFixed(2)}
-            </Text>
           </View>
 
-          <View style={[styles.docsHeader, { borderTopColor: colors.outlineVariant }]}>
-            <Text style={[M3Typography.labelMedium, { color: colors.onSurfaceVariant }]}>
-              Docs ({shipment.documents.length})
+          <MaritimeRouteMap
+            origin={origin}
+            destination={destination}
+            progressPct={shipment.progressPct}
+            etaLabel={isDelivered ? 'Delivered' : shipment.etaLabel}
+          />
+        </GradientHero>
+
+        {/* Live Milestone Timeline */}
+        <SurfaceCard variant="elevated" padding={16} gap={12}>
+          <View style={styles.cardHead}>
+            <Text style={[M3Typography.titleSmall, { color: colors.onSurface, fontFamily: fonts.displayBold }]}>
+              Transit Milestones
             </Text>
+            <StatusPill state={shipment.state} />
           </View>
-          {shipment.documents.map((doc) => (
-            <View
-              key={doc.id}
-              style={[
-                styles.docItem,
-                {
-                  backgroundColor: colors.surfaceContainerLow,
-                  borderColor: colors.outlineVariant,
-                },
-              ]}
-            >
-              <Ionicons
-                name="document-text-outline"
-                size={18}
-                color={colors.primary}
-              />
-              <Text style={[M3Typography.bodySmall, { color: colors.onSurface, flex: 1 }]}>
-                {doc.name}
+
+          <View style={styles.timeline}>
+            {shipment.milestones.map((m, idx) => {
+              const isLast = idx === shipment.milestones.length - 1;
+              const dotColor = m.live
+                ? LatitudeTokens.statusDot.inTransit
+                : m.done
+                ? LatitudeTokens.statusDot.delivered
+                : colors.outlineVariant;
+              return (
+                <View key={`${m.text}-${idx}`} style={styles.timelineRow}>
+                  <View style={styles.spineCol}>
+                    <View
+                      style={[
+                        styles.nodeCircle,
+                        {
+                          width: m.live ? 16 : 11,
+                          height: m.live ? 16 : 11,
+                          backgroundColor: dotColor,
+                          borderWidth: m.live ? 3 : 0,
+                          borderColor: m.live ? `${dotColor}55` : 'transparent',
+                        },
+                      ]}
+                    />
+                    {!isLast ? (
+                      <View
+                        style={[
+                          styles.spineLine,
+                          {
+                            backgroundColor: m.done
+                              ? LatitudeTokens.statusDot.delivered
+                              : colors.outlineVariant,
+                          },
+                        ]}
+                      />
+                    ) : null}
+                  </View>
+                  <View style={[styles.milestoneText, !isLast ? { paddingBottom: 14 } : null]}>
+                    <Text
+                      style={[
+                        M3Typography.bodyMedium,
+                        {
+                          color: m.done || m.live ? colors.onSurface : colors.onSurfaceVariant,
+                          fontFamily: m.live ? fonts.sansBold : m.done ? fonts.sansMedium : fonts.sansRegular,
+                        },
+                      ]}
+                    >
+                      {m.text}
+                    </Text>
+                    <Text
+                      style={[
+                        M3Typography.labelSmall,
+                        M3Typography.tabularNums,
+                        { color: m.live ? colors.secondary : colors.onSurfaceVariant, fontFamily: fonts.monoMedium },
+                      ]}
+                    >
+                      {m.time}
+                    </Text>
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        </SurfaceCard>
+
+        {/* Landed Cost Waterfall (Strict Importer RBAC: Zero exporter margin/rate) */}
+        <SurfaceCard variant="elevated" padding={16} gap={14}>
+          <View style={styles.cardHead}>
+            <View style={{ gap: 1 }}>
+              <Text style={[M3Typography.titleSmall, { color: colors.onSurface, fontFamily: fonts.displayBold }]}>
+                Landed Cost Breakdown
               </Text>
-              <Text
-                style={[
-                  M3Typography.labelSmall,
-                  { color: LatitudeTokens.status.cleared.fg },
-                ]}
-              >
-                {doc.status}
+              <Text style={[M3Typography.bodySmall, { color: colors.onSurfaceVariant }]}>
+                Transparent buyer duties & destination taxes (MYR)
               </Text>
             </View>
-          ))}
-        </M3Card>
+          </View>
 
-        {/* 3. Pay Duties */}
-        <M3Card>
-          <Text style={[M3Typography.titleMedium, { color: colors.onSurface }]}>
-            Customs duties & SST
-          </Text>
+          <LandedCostWaterfall
+            freightMYR={shipment.landedCost.freightMYR}
+            importDutyMYR={shipment.landedCost.importDutyMYR}
+            sstMYR={shipment.landedCost.sstMYR}
+            totalMYR={shipment.landedCost.totalMYR}
+            tariffLabel="Import Duty (uCustoms)"
+            paid={shipment.dutiesPaid}
+          />
+
           {shipment.dutiesPaid ? (
             <View
               style={[
-                styles.statusBanner,
-                {
-                  backgroundColor: LatitudeTokens.status.cleared.bg,
-                  borderColor: LatitudeTokens.status.cleared.border,
-                },
+                styles.receiptBanner,
+                { backgroundColor: statusPalette.delivered.bg, borderColor: statusPalette.delivered.border },
               ]}
             >
-              <Ionicons
-                name="checkmark-circle"
-                size={20}
-                color={LatitudeTokens.status.cleared.fg}
-              />
-              <Text
-                style={[
-                  M3Typography.titleSmall,
-                  M3Typography.tabularNums,
-                  { color: LatitudeTokens.status.cleared.fg, flex: 1 },
-                ]}
-              >
-                Duties paid · Receipt {shipment.dutyReceiptRef}
-              </Text>
+              <Ionicons name="checkmark-circle" size={20} color={statusPalette.delivered.fg} />
+              <View style={{ flex: 1 }}>
+                <Text style={[M3Typography.labelLarge, { color: statusPalette.delivered.fg, fontFamily: fonts.sansBold }]}>
+                  Duties Paid · Digital Receipt Ready
+                </Text>
+                <Text style={[M3Typography.labelSmall, M3Typography.tabularNums, { color: statusPalette.delivered.fg, fontFamily: fonts.monoMedium }]}>
+                  Ref: DUTY-MY-{shipment.id.slice(-4)} · MYR {dutiesDueMYR.toFixed(2)}
+                </Text>
+              </View>
             </View>
           ) : (
-            <M3Button
-              label={`Pay duties (MYR ${dutiesDueMYR.toFixed(2)})`}
-              onPress={payDuties}
+            <PremiumButton
+              label={`Pay Import Duties · MYR ${dutiesDueMYR.toFixed(2)}`}
+              icon="card-outline"
+              size="lg"
+              onPress={() => setPaymentSheetOpen(true)}
             />
           )}
-        </M3Card>
+        </SurfaceCard>
 
-        {/* 4. Confirm Receipt with Photo */}
-        <M3Card>
-          <Text style={[M3Typography.titleMedium, { color: colors.onSurface }]}>
-            Confirm delivery with photo
-          </Text>
+        {/* Shared Clearance Documents (non-export only) */}
+        <SurfaceCard variant="elevated" padding={16} gap={10}>
+          <Pressable
+            onPress={() => setDocsExpanded((v) => !v)}
+            style={[styles.cardHead, webStyle({ cursor: 'pointer' })]}
+          >
+            <Text style={[M3Typography.titleSmall, { color: colors.onSurface, fontFamily: fonts.displayBold }]}>
+              Shared Clearance Docs ({shipment.documents.length})
+            </Text>
+            <Ionicons
+              name={docsExpanded ? 'chevron-up' : 'chevron-down'}
+              size={18}
+              color={colors.onSurfaceVariant}
+            />
+          </Pressable>
 
-          <View
+          {docsExpanded
+            ? shipment.documents.map((doc) => (
+                <Pressable
+                  key={doc.id}
+                  onPress={() => setPreviewDoc(doc)}
+                  style={[
+                    styles.docRow,
+                    webStyle({ cursor: 'pointer' }),
+                    {
+                      backgroundColor: colors.surfaceContainerLow,
+                      borderColor: colors.outlineVariant,
+                    },
+                  ]}
+                >
+                  <Ionicons name="document-text-outline" size={18} color={colors.secondary} />
+                  <Text style={[M3Typography.labelMedium, { color: colors.onSurface, fontFamily: fonts.sansSemiBold, flex: 1 }]}>
+                    {doc.name}
+                  </Text>
+                  <StatusPill label={doc.status} tone="delivered" />
+                  <Ionicons name="eye-outline" size={16} color={colors.onSurfaceVariant} />
+                </Pressable>
+              ))
+            : null}
+        </SurfaceCard>
+
+        {/* Confirm Delivery Receipt with Photo Proof */}
+        <SurfaceCard variant="elevated" padding={16} gap={12}>
+          <View style={styles.cardHead}>
+            <Text style={[M3Typography.titleSmall, { color: colors.onSurface, fontFamily: fonts.displayBold }]}>
+              Confirm Delivery Receipt
+            </Text>
+            {isDelivered ? <StatusPill label="Completed" tone="delivered" /> : null}
+          </View>
+
+          {/* 2-step unlock checklist */}
+          <View style={styles.unlockRow}>
+            {[
+              { label: '1. Duties Paid', done: shipment.dutiesPaid },
+              { label: '2. Photo Attached', done: Boolean(shipment.deliveryPhotoName) },
+            ].map((s) => (
+              <View
+                key={s.label}
+                style={[
+                  styles.unlockPill,
+                  {
+                    backgroundColor: s.done ? statusPalette.delivered.bg : colors.surfaceContainerLow,
+                    borderColor: s.done ? statusPalette.delivered.border : colors.outlineVariant,
+                  },
+                ]}
+              >
+                <Ionicons
+                  name={s.done ? 'checkmark-circle' : 'ellipse-outline'}
+                  size={15}
+                  color={s.done ? statusPalette.delivered.fg : colors.onSurfaceVariant}
+                />
+                <Text
+                  style={[
+                    M3Typography.labelSmall,
+                    { color: s.done ? statusPalette.delivered.fg : colors.onSurfaceVariant, fontFamily: fonts.sansSemiBold },
+                  ]}
+                >
+                  {s.label}
+                </Text>
+              </View>
+            ))}
+          </View>
+
+          {/* Photo Proof Card */}
+          <Pressable
+            disabled={isDelivered}
+            onPress={handleAttachPhoto}
             style={[
               styles.photoBox,
+              webStyle({ cursor: isDelivered ? 'default' : 'pointer' }),
               {
-                backgroundColor: colors.surfaceContainerLow,
+                backgroundColor: shipment.deliveryPhotoName
+                  ? statusPalette.atCfs.bg
+                  : colors.surfaceContainerLow,
                 borderColor: shipment.deliveryPhotoName
-                  ? LatitudeTokens.status.cleared.border
+                  ? statusPalette.atCfs.border
                   : colors.outline,
               },
             ]}
           >
-            <Ionicons
-              name={shipment.deliveryPhotoName ? 'image' : 'camera-outline'}
-              size={28}
-              color={
-                shipment.deliveryPhotoName
-                  ? LatitudeTokens.status.cleared.fg
-                  : colors.primary
-              }
-            />
-            <Text style={[M3Typography.bodySmall, { color: colors.onSurfaceVariant }]}>
-              {shipment.deliveryPhotoName
-                ? `Photo attached: ${shipment.deliveryPhotoName}`
-                : 'Upload photo of received goods at destination'}
-            </Text>
-            {!shipment.deliveryPhotoName && (
-              <M3Button
-                label="Attach photo of goods"
-                variant="tonal"
-                onPress={() => attachDeliveryPhoto('IMG_KL_BOUTIQUE_0412.jpg')}
-              />
-            )}
-          </View>
-
-          {!receiptCheck.allowed && shipment.state !== 'DELIVERED_PAID_OUT' && (
-            <View
-              style={[
-                styles.statusBanner,
-                {
-                  backgroundColor: LatitudeTokens.status.customsPending.bg,
-                  borderColor: LatitudeTokens.status.customsPending.border,
-                },
-              ]}
-            >
+            <View style={[styles.photoThumb, { backgroundColor: mode === 'dark' ? '#09303E' : '#0D2B4E' }]}>
               <Ionicons
-                name="lock-closed"
-                size={18}
-                color={LatitudeTokens.status.customsPending.fg}
+                name={shipment.deliveryPhotoName ? 'image' : 'camera-outline'}
+                size={24}
+                color="#00D4FF"
               />
+            </View>
+            <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+              <Text style={[M3Typography.labelLarge, { color: colors.onSurface, fontFamily: fonts.sansSemiBold }]}>
+                {shipment.deliveryPhotoName ? 'Delivery Photo Attached' : 'Take or Upload Delivery Photo'}
+              </Text>
               <Text
-                style={[
-                  M3Typography.bodySmall,
-                  { color: LatitudeTokens.status.customsPending.fg, flex: 1 },
-                ]}
+                numberOfLines={1}
+                style={[M3Typography.labelSmall, { color: colors.onSurfaceVariant, fontFamily: fonts.monoMedium }]}
               >
-                {receiptCheck.reason}
+                {shipment.deliveryPhotoName ?? 'Tap to capture proof of goods received'}
               </Text>
             </View>
-          )}
+          </Pressable>
 
-          {shipment.state === 'DELIVERED_PAID_OUT' ? (
+          {isDelivered ? (
             <View
               style={[
-                styles.statusBanner,
-                {
-                  backgroundColor: LatitudeTokens.status.delivered.bg,
-                  borderColor: LatitudeTokens.status.delivered.border,
-                },
+                styles.receiptBanner,
+                { backgroundColor: statusPalette.delivered.bg, borderColor: statusPalette.delivered.border },
               ]}
             >
-              <Ionicons
-                name="checkmark-circle"
-                size={20}
-                color={LatitudeTokens.status.delivered.fg}
-              />
-              <Text
-                style={[
-                  M3Typography.titleSmall,
-                  { color: LatitudeTokens.status.delivered.fg, flex: 1 },
-                ]}
-              >
-                Receipt confirmed — Exporter payout triggered!
-              </Text>
+              <Ionicons name="checkmark-done-circle" size={22} color={statusPalette.delivered.fg} />
+              <View style={{ flex: 1 }}>
+                <Text style={[M3Typography.labelLarge, { color: statusPalette.delivered.fg, fontFamily: fonts.sansBold }]}>
+                  Delivery Confirmed & Payout Released
+                </Text>
+                <Text style={[M3Typography.bodySmall, { color: statusPalette.delivered.fg }]}>
+                  Thank you for confirming receipt of {shipment.id}.
+                </Text>
+              </View>
             </View>
           ) : (
-            <M3Button
-              label="Confirm receipt"
-              onPress={confirmReceipt}
-              disabled={!receiptCheck.allowed}
+            <PremiumButton
+              label="Confirm Receipt"
+              icon="checkmark-circle-outline"
+              size="lg"
+              disabled={!receiptCheck.allowed || !shipment.deliveryPhotoName}
+              onPress={handleConfirmReceipt}
             />
           )}
-        </M3Card>
+        </SurfaceCard>
       </ScreenShell>
+
+      {/* Duty Payment Bottom Sheet */}
+      <BottomSheetModal
+        visible={paymentSheetOpen}
+        onClose={() => setPaymentSheetOpen(false)}
+        title="Pay Import Duty & SST"
+        subtitle={`${shipment.id} · MYR ${dutiesDueMYR.toFixed(2)} payable`}
+        footer={
+          <PremiumButton
+            label={`Pay MYR ${dutiesDueMYR.toFixed(2)} Now`}
+            icon="lock-closed"
+            size="lg"
+            onPress={handleConfirmPayment}
+          />
+        }
+      >
+        <View style={{ gap: 8 }}>
+          {MALAYSIA_RAILS.map((rail) => {
+            const active = selectedRail === rail.id;
+            return (
+              <Pressable
+                key={rail.id}
+                onPress={() => setSelectedRail(rail.id)}
+                style={[
+                  styles.railRow,
+                  webStyle({ cursor: 'pointer' }),
+                  {
+                    backgroundColor: active ? colors.primaryContainer : colors.surfaceContainerLow,
+                    borderColor: active ? colors.primary : colors.outlineVariant,
+                  },
+                ]}
+              >
+                <Ionicons
+                  name={rail.icon}
+                  size={20}
+                  color={active ? colors.onPrimaryContainer : colors.onSurfaceVariant}
+                />
+                <View style={{ flex: 1 }}>
+                  <Text style={[M3Typography.labelLarge, { color: active ? colors.onPrimaryContainer : colors.onSurface, fontFamily: fonts.sansSemiBold }]}>
+                    {rail.label}
+                  </Text>
+                  <Text style={[M3Typography.bodySmall, { color: active ? colors.onPrimaryContainer : colors.onSurfaceVariant, opacity: 0.8 }]}>
+                    {rail.sub}
+                  </Text>
+                </View>
+                <Ionicons
+                  name={active ? 'radio-button-on' : 'radio-button-off'}
+                  size={20}
+                  color={active ? colors.onPrimaryContainer : colors.outline}
+                />
+              </Pressable>
+            );
+          })}
+        </View>
+      </BottomSheetModal>
+
+      {/* Shared Document Preview Sheet */}
+      <BottomSheetModal
+        visible={previewDoc !== null}
+        onClose={() => setPreviewDoc(null)}
+        title={previewDoc?.name ?? 'Clearance Document'}
+        subtitle={previewDoc ? `${shipment.id} · Shared with Importer` : undefined}
+      >
+        {previewDoc ? (
+          <View
+            style={[
+              styles.paperBox,
+              { backgroundColor: colors.surfaceContainerLow, borderColor: colors.outlineVariant },
+            ]}
+          >
+            {[
+              ['Document ID', previewDoc.id],
+              ['Shipment ID', shipment.id],
+              ['Corridor', shipment.corridor],
+              ['Status', previewDoc.status],
+            ].map(([k, v]) => (
+              <View key={k} style={styles.paperLine}>
+                <Text style={[M3Typography.labelSmall, { color: colors.onSurfaceVariant }]}>{k}</Text>
+                <Text style={[M3Typography.labelMedium, { color: colors.onSurface, fontFamily: fonts.monoSemiBold }]}>
+                  {v}
+                </Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
+      </BottomSheetModal>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
+  safe: { flex: 1 },
+  copyBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: M3Shape.cornerFull,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  topBar: {
-    minHeight: 60,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderBottomWidth: 1,
+  trustRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
-    flexWrap: 'wrap',
   },
-  titleBlock: {
-    flex: 1,
-    minWidth: 160,
-  },
-  topActions: {
+  verifiedChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    flexShrink: 0,
-  },
-  rbacPill: {
+    gap: 5,
     paddingHorizontal: 10,
-    paddingVertical: 5,
+    paddingVertical: 4,
     borderRadius: M3Shape.cornerFull,
-    flexShrink: 0,
+    borderWidth: 1,
   },
-  themeBtn: {
-    minHeight: LatitudeTokens.density.minTouchTarget,
-    paddingHorizontal: 8,
+  heroHead: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  rowBetween: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  etaBox: {
+    backgroundColor: '#00D4FF',
+    borderRadius: M3Shape.cornerMedium,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    alignItems: 'center',
+  },
+  cardHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     gap: 8,
   },
-  flex1: {
+  timeline: {
+    paddingLeft: 4,
+  },
+  timelineRow: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  spineCol: {
+    width: 18,
+    alignItems: 'center',
+  },
+  nodeCircle: {
+    borderRadius: 99,
+    marginTop: 3,
+  },
+  spineLine: {
+    width: 2,
     flex: 1,
-    minWidth: 0,
+    minHeight: 16,
+    marginTop: 2,
   },
-  progressTrack: {
-    height: 8,
-    borderRadius: M3Shape.cornerFull,
-    overflow: 'hidden',
+  milestoneText: {
+    flex: 1,
+    gap: 1,
   },
-  progressFill: {
-    height: '100%',
-    borderRadius: M3Shape.cornerFull,
-  },
-  milestoneRow: {
+  receiptBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    paddingVertical: 2,
+    gap: 10,
+    padding: 12,
+    borderRadius: M3Shape.cornerMedium,
+    borderWidth: 1,
   },
-  dot: {
-    width: 10,
-    height: 10,
-    borderRadius: M3Shape.cornerFull,
-  },
-  spaciousLine: {
-    minHeight: LatitudeTokens.density.spaciousRowHeight - 8,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    borderBottomWidth: 1,
-  },
-  totalRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingTop: 6,
-  },
-  docsHeader: {
-    borderTopWidth: 1,
-    paddingTop: 10,
-    marginTop: 4,
-  },
-  docItem: {
-    minHeight: LatitudeTokens.density.minTouchTarget,
+  docRow: {
+    minHeight: 48,
     borderRadius: M3Shape.cornerMedium,
     borderWidth: 1,
     paddingHorizontal: 12,
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 10,
+  },
+  unlockRow: {
+    flexDirection: 'row',
     gap: 8,
   },
+  unlockPill: {
+    flex: 1,
+    minHeight: 38,
+    borderRadius: M3Shape.cornerFull,
+    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
   photoBox: {
+    minHeight: 72,
     borderRadius: M3Shape.cornerMedium,
     borderWidth: 1.5,
     borderStyle: 'dashed',
-    padding: 14,
-    alignItems: 'center',
-    gap: 8,
-  },
-  statusBanner: {
+    padding: 12,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    padding: 12,
+    gap: 12,
+  },
+  photoThumb: {
+    width: 50,
+    height: 50,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  railRow: {
+    minHeight: 56,
     borderRadius: M3Shape.cornerMedium,
     borderWidth: 1,
+    paddingHorizontal: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  paperBox: {
+    borderRadius: M3Shape.cornerMedium,
+    borderWidth: 1,
+    padding: 14,
+    gap: 10,
+  },
+  paperLine: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 10,
   },
 });
