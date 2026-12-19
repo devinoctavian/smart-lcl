@@ -1,37 +1,56 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   useWindowDimensions,
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { M3Button } from '../../src/components/M3Button';
-import { M3Card } from '../../src/components/M3Card';
-import { RoleSwitcherButton } from '../../src/components/RoleSwitcherModal';
-import { StatusBadge } from '../../src/components/StatusBadge';
+import { AppTopBar } from '../../src/components/AppTopBar';
+import { BottomSheetModal } from '../../src/components/BottomSheetModal';
+import { MiniBarChart } from '../../src/components/charts';
+import { DataTable, DataTableColumn } from '../../src/components/DataTable';
+import { ExceptionCallout } from '../../src/components/ExceptionCallout';
+import { MetricTile } from '../../src/components/MetricTile';
+import { NavigationRail, RailItem } from '../../src/components/NavigationRail';
+import { PremiumButton } from '../../src/components/PremiumButton';
+import { StatusPill } from '../../src/components/StatusPill';
+import { SurfaceCard } from '../../src/components/SurfaceCard';
+import { useToast } from '../../src/components/ToastProvider';
 import { round2 } from '../../src/domain/calculations';
+import {
+  AdminShipmentView,
+  ConsolidatorApplicant,
+  PricingRule,
+} from '../../src/domain/types';
 import { useAdminStore } from '../../src/state/AdminStore';
 import { useM3Theme } from '../../src/theme/ThemeContext';
+import { webStyle } from '../../src/theme/webStyles';
 import { LatitudeTokens, M3Shape, M3Typography } from '../../src/theme/tokens';
 
-type AdminSection = 'dashboard' | 'users' | 'pricing' | 'disputes' | 'reports';
+type AdminSection =
+  | 'overview'
+  | 'approvals'
+  | 'pricing'
+  | 'disputes'
+  | 'customs'
+  | 'reports';
 
-const RAIL_ITEMS: { key: AdminSection; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
-  { key: 'dashboard', label: 'Dashboard', icon: 'grid-outline' },
-  { key: 'users', label: 'Users', icon: 'people-outline' },
-  { key: 'pricing', label: 'Pricing', icon: 'pricetag-outline' },
-  { key: 'disputes', label: 'Disputes', icon: 'alert-circle-outline' },
-  { key: 'reports', label: 'Reports', icon: 'bar-chart-outline' },
+const UTILISATION_DATA = [
+  { label: 'BTM→PGU', value: 58, displayValue: '58%', color: LatitudeTokens.containerFill.low },
+  { label: 'JKT→PKG', value: 91, displayValue: '91%', color: LatitudeTokens.containerFill.nearFull },
+  { label: 'SUB→PKG', value: 79, displayValue: '79%', color: LatitudeTokens.containerFill.optimal },
 ];
 
 export default function PlatformAdminDesktopScreen() {
   const { width } = useWindowDimensions();
-  const isDesktop = width >= 960;
-  const { mode, colors, toggleTheme } = useM3Theme();
+  const isDesktop = width >= 1024;
+  const { colors, statusPalette, fonts } = useM3Theme();
+  const { showToast } = useToast();
 
   const {
     kpis,
@@ -50,759 +69,900 @@ export default function PlatformAdminDesktopScreen() {
     exportMonthlyReport,
   } = useAdminStore();
 
-  const [section, setSection] = useState<AdminSection>('dashboard');
-  const quietRule = pricingRules[0];
-  const [rateDraft, setRateDraft] = useState(quietRule.ratePerCbmMYR);
-  const [commissionDraft, setCommissionDraft] = useState(quietRule.commissionPct);
-  const [pricingFeedback, setPricingFeedback] = useState<string | null>(null);
+  const [section, setSection] = useState<AdminSection>('overview');
+  const [railExpanded, setRailExpanded] = useState(width >= 1280);
+  const [selectedApplicant, setSelectedApplicant] = useState<ConsolidatorApplicant | null>(null);
+  const [selectedRuleId, setSelectedRuleId] = useState<string>(pricingRules[0].id);
+  const [rateDraft, setRateDraft] = useState<string>(String(pricingRules[0].ratePerCbmMYR));
+  const [commDraft, setCommDraft] = useState<string>(String(pricingRules[0].commissionPct));
+  const [pricingError, setPricingError] = useState<string | null>(null);
+  const [resolutionNote, setResolutionNote] = useState(
+    'Verified CFS scan photo; adjusted invoice differential with exporter.'
+  );
+  const [reportModalOpen, setReportModalOpen] = useState(false);
 
-  const handleSavePricing = () => {
-    const res = savePricingRule(quietRule.id, rateDraft, commissionDraft);
-    setPricingFeedback(
-      res.ok
-        ? `Saved ${quietRule.corridor}: MYR ${rateDraft.toFixed(2)}/CBM · ${commissionDraft.toFixed(1)}% commission`
-        : res.error ?? 'Failed to save rule.'
-    );
+  const openDisputesCount = useMemo(
+    () => disputes.filter((d) => d.status === 'OPEN').length,
+    [disputes]
+  );
+
+  const activeRule: PricingRule = useMemo(
+    () => pricingRules.find((r) => r.id === selectedRuleId) ?? pricingRules[0],
+    [pricingRules, selectedRuleId]
+  );
+
+  const selectRule = (rule: PricingRule) => {
+    setSelectedRuleId(rule.id);
+    setRateDraft(String(rule.ratePerCbmMYR));
+    setCommDraft(String(rule.commissionPct));
+    setPricingError(null);
   };
+
+  const simRate = parseFloat(rateDraft) || activeRule.ratePerCbmMYR;
+  const simComm = parseFloat(commDraft) || activeRule.commissionPct;
+  const simFreight = round2(1.2 * simRate);
+  const simPlatformFee = round2(simFreight * (simComm / 100));
+  const simConsolidatorNet = round2(simFreight - simPlatformFee);
+
+  const railItems: RailItem<AdminSection>[] = [
+    { key: 'overview', label: 'Overview', icon: 'grid-outline', activeIcon: 'grid' },
+    {
+      key: 'approvals',
+      label: 'Approvals',
+      icon: 'business-outline',
+      activeIcon: 'business',
+      badgeCount: pendingConsolidatorsCount,
+      badgeTone: 'customsPending',
+    },
+    { key: 'pricing', label: 'Pricing Rules', icon: 'pricetags-outline', activeIcon: 'pricetags' },
+    {
+      key: 'disputes',
+      label: 'Disputes',
+      icon: 'scale-outline',
+      activeIcon: 'scale',
+      badgeCount: openDisputesCount,
+      badgeTone: 'disputed',
+    },
+    { key: 'customs', label: 'Customs Audit', icon: 'lock-closed-outline', activeIcon: 'lock-closed' },
+    { key: 'reports', label: 'Reports', icon: 'bar-chart-outline', activeIcon: 'bar-chart' },
+  ];
+
+  const handleSaveRule = () => {
+    const nextRate = parseFloat(rateDraft);
+    const nextComm = parseFloat(commDraft);
+    if (!Number.isFinite(nextRate) || !Number.isFinite(nextComm)) {
+      setPricingError('Enter valid numeric values for rate and commission.');
+      return;
+    }
+    const res = savePricingRule(activeRule.id, nextRate, nextComm);
+    if (!res.ok) {
+      setPricingError(res.error ?? 'Pricing rule outside allowed bounds.');
+      return;
+    }
+    setPricingError(null);
+    showToast({
+      tone: 'success',
+      title: `Pricing Saved · ${activeRule.corridor}`,
+      description: `MYR ${nextRate.toFixed(2)}/CBM · ${nextComm.toFixed(1)}% platform fee.`,
+    });
+  };
+
+  const handleResolveDispute = () => {
+    const res = resolveAdminDispute(selectedDispute.id, resolutionNote);
+    if (!res.ok) {
+      showToast({
+        tone: 'error',
+        title: 'Resolution Blocked',
+        description: res.error ?? 'Enter a resolution note before closing.',
+      });
+      return;
+    }
+    showToast({
+      tone: 'success',
+      title: `Dispute Resolved · ${selectedDispute.id}`,
+      description: `Cargo ${selectedDispute.shipmentId} automatically re-masked in oversight table.`,
+    });
+  };
+
+  const handleExportReport = () => {
+    exportMonthlyReport();
+    setReportModalOpen(true);
+    showToast({
+      tone: 'success',
+      title: 'Monthly Report Generated',
+      description: 'CSV preview ready for download.',
+    });
+  };
+
+  const shipmentColumns: DataTableColumn<AdminShipmentView>[] = [
+    {
+      key: 'id',
+      label: 'Shipment ID',
+      minWidth: 132,
+      render: (r) => (
+        <Text style={[M3Typography.monoSmall, M3Typography.tabularNums, { color: colors.onSurface, fontFamily: fonts.monoSemiBold }]}>
+          {r.id}
+        </Text>
+      ),
+    },
+    {
+      key: 'corridor',
+      label: 'Corridor',
+      minWidth: 150,
+      flex: 1.2,
+      render: (r) => (
+        <Text numberOfLines={1} style={[M3Typography.bodySmall, { color: colors.onSurface, fontFamily: fonts.sansMedium }]}>
+          {r.corridor}
+        </Text>
+      ),
+    },
+    {
+      key: 'commodity',
+      label: 'Cargo Detail',
+      minWidth: 175,
+      flex: 1.4,
+      render: (r) => {
+        const isMasked = r.commodity.includes('MASKED');
+        return isMasked ? (
+          <View style={[styles.maskedBadge, { backgroundColor: colors.surfaceContainer, borderColor: colors.outlineVariant }]}>
+            <Ionicons name="lock-closed" size={11} color={colors.onSurfaceVariant} />
+            <Text style={[M3Typography.labelSmall, { color: colors.onSurfaceVariant, fontFamily: fonts.monoMedium }]}>
+              MASKED (No Dispute)
+            </Text>
+          </View>
+        ) : (
+          <Text numberOfLines={1} style={[M3Typography.bodySmall, { color: colors.error, fontFamily: fonts.sansSemiBold }]}>
+            {r.commodity}
+          </Text>
+        );
+      },
+    },
+    {
+      key: 'cbm',
+      label: 'Decl / Meas CBM',
+      minWidth: 125,
+      align: 'right',
+      render: (r) => (
+        <Text style={[M3Typography.monoSmall, M3Typography.tabularNums, { color: r.declaredCbm === null ? colors.onSurfaceVariant : colors.onSurface, fontFamily: fonts.monoMedium }]}>
+          {r.declaredCbm === null ? '— / —' : `${r.declaredCbm.toFixed(2)} / ${(r.measuredCbm ?? r.declaredCbm).toFixed(2)}`}
+        </Text>
+      ),
+    },
+    {
+      key: 'dispute',
+      label: 'Dispute',
+      minWidth: 108,
+      align: 'center',
+      render: (r) => (
+        <StatusPill
+          label={r.disputeStatus === 'OPEN' ? 'Unmasked · Open' : 'Protected'}
+          tone={r.disputeStatus === 'OPEN' ? 'disputed' : 'booked'}
+        />
+      ),
+    },
+    {
+      key: 'customs',
+      label: 'Customs',
+      minWidth: 120,
+      align: 'right',
+      render: (r) => <StatusPill state={r.state} />,
+    },
+  ];
+
+  const applicantColumns: DataTableColumn<ConsolidatorApplicant>[] = [
+    {
+      key: 'company',
+      label: 'Company',
+      minWidth: 180,
+      flex: 1.4,
+      render: (a) => (
+        <Text style={[M3Typography.bodySmall, { color: colors.onSurface, fontFamily: fonts.sansSemiBold }]}>
+          {a.companyName}
+        </Text>
+      ),
+    },
+    {
+      key: 'hub',
+      label: 'Hub',
+      minWidth: 130,
+      render: (a) => (
+        <Text style={[M3Typography.bodySmall, { color: colors.onSurfaceVariant, fontFamily: fonts.sansRegular }]}>
+          {a.hub}
+        </Text>
+      ),
+    },
+    {
+      key: 'license',
+      label: 'License Code',
+      minWidth: 140,
+      render: (a) => (
+        <Text style={[M3Typography.monoSmall, M3Typography.tabularNums, { color: colors.primary, fontFamily: fonts.monoMedium }]}>
+          {a.licenseCode}
+        </Text>
+      ),
+    },
+    {
+      key: 'status',
+      label: 'Status',
+      minWidth: 110,
+      align: 'right',
+      render: (a) => (
+        <StatusPill
+          label={a.status}
+          tone={a.status === 'APPROVED' ? 'delivered' : a.status === 'REJECTED' ? 'disputed' : 'customsPending'}
+        />
+      ),
+    },
+  ];
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.surfaceDim }]}>
-      {/* Desktop Top App Bar */}
-      <View
-        style={[
-          styles.topBar,
-          {
-            backgroundColor: colors.surface,
-            borderBottomColor: colors.outlineVariant,
-          },
-        ]}
-      >
-        <View style={styles.topTitleGroup}>
-          <Ionicons name="analytics-outline" size={22} color={colors.primary} />
-          <Text style={[M3Typography.titleMedium, { color: colors.onSurface }]}>
-            Operations overview
-          </Text>
-          <Text style={[M3Typography.bodySmall, { color: colors.onSurfaceVariant }]}>
-            Smart LCL Control Tower
-          </Text>
-        </View>
-
-        <View style={styles.topActions}>
-          <RoleSwitcherButton currentRole="ADMIN" />
-          <View style={[styles.rbacPill, { backgroundColor: colors.secondaryContainer }]}>
-            <Text style={[M3Typography.labelSmall, { color: colors.onSecondaryContainer }]}>
-              Admin RBAC
-            </Text>
-          </View>
-          <Pressable
-            onPress={toggleTheme}
-            accessibilityRole="button"
-            accessibilityLabel="Toggle color theme"
-            style={styles.themeBtn}
-          >
-            <Ionicons
-              name={mode === 'light' ? 'moon-outline' : 'sunny-outline'}
-              size={20}
-              color={colors.onSurface}
+      <AppTopBar
+        currentRole="ADMIN"
+        title="Operations Command Center"
+        subtitle={`${kpis.shipmentsCount} shipments · ${openDisputesCount} open disputes · ${pendingConsolidatorsCount} approvals`}
+        showThemeToggle
+        rightSlot={
+          width >= 720 ? (
+            <PremiumButton
+              label="Export Report"
+              size="sm"
+              variant="tonal"
+              icon="download-outline"
+              onPress={handleExportReport}
             />
-            <Text style={[M3Typography.labelMedium, { color: colors.onSurfaceVariant }]}>
-              {mode === 'light' ? 'Dark' : 'Light'}
-            </Text>
-          </Pressable>
-        </View>
-      </View>
+          ) : undefined
+        }
+      />
 
-      <View style={isDesktop ? styles.desktopShell : styles.mobileShell}>
-        {/* M3 NavigationRail */}
-        <View
-          style={[
-            isDesktop ? styles.navRail : styles.navStrip,
-            {
-              backgroundColor: colors.surface,
-              borderColor: colors.outlineVariant,
-            },
-          ]}
+      {!isDesktop ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={[styles.mobileTabs, { backgroundColor: colors.surface, borderBottomColor: colors.outlineVariant }]}
         >
-          {RAIL_ITEMS.map((item) => {
-            const active = section === item.key;
+          {railItems.map((it) => {
+            const active = section === it.key;
             return (
               <Pressable
-                key={item.key}
-                onPress={() => setSection(item.key)}
-                accessibilityRole="button"
+                key={it.key}
+                onPress={() => setSection(it.key)}
                 style={[
-                  styles.railItem,
+                  styles.mobileTabChip,
                   {
-                    backgroundColor: active ? colors.primaryContainer : 'transparent',
+                    backgroundColor: active ? colors.primary : colors.surfaceContainerLow,
+                    borderColor: active ? colors.primary : colors.outlineVariant,
                   },
                 ]}
               >
-                <Ionicons
-                  name={item.icon}
-                  size={20}
-                  color={active ? colors.onPrimaryContainer : colors.onSurfaceVariant}
-                />
-                <Text
-                  style={[
-                    M3Typography.labelSmall,
-                    {
-                      color: active
-                        ? colors.onPrimaryContainer
-                        : colors.onSurfaceVariant,
-                    },
-                  ]}
-                >
-                  {item.label}
+                <Text style={[M3Typography.labelMedium, { color: active ? colors.onPrimary : colors.onSurface, fontFamily: fonts.sansSemiBold }]}>
+                  {it.label}
                 </Text>
               </Pressable>
             );
           })}
-        </View>
+        </ScrollView>
+      ) : null}
 
-        {/* Operations Content */}
-        <ScrollView contentContainerStyle={styles.workspaceScroll}>
-          {/* 1. Exception Alert + KPI Strip */}
-          {(section === 'dashboard' || isDesktop) && (
-            <>
-              <View
-                style={[
-                  styles.alertBanner,
-                  {
-                    backgroundColor: LatitudeTokens.status.customsPending.bg,
-                    borderColor: LatitudeTokens.status.customsPending.border,
-                  },
-                ]}
-              >
-                <Ionicons
-                  name="warning"
-                  size={20}
-                  color={LatitudeTokens.status.customsPending.fg}
+      <View style={styles.body}>
+        {isDesktop ? (
+          <NavigationRail
+            items={railItems}
+            activeKey={section}
+            onSelect={setSection}
+            expanded={railExpanded}
+            onToggleExpand={() => setRailExpanded((v) => !v)}
+          />
+        ) : null}
+
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.content}>
+          {/* Exception-First Operational Banner */}
+          <ExceptionCallout
+            severity={openDisputesCount > 0 ? 'warning' : 'info'}
+            compact
+            title={`Quiet Route: ${kpis.quietRoute} at ${kpis.utilisationPct}% utilisation`}
+            metricBadge={`${openDisputesCount} Open Disputes`}
+            description={`${pendingConsolidatorsCount} consolidator applicants awaiting review. Review pricing or open dispute queue below.`}
+            actionLabel="Open Disputes"
+            onPressAction={() => setSection('disputes')}
+          />
+
+          {/* OVERVIEW */}
+          {section === 'overview' ? (
+            <View style={{ gap: 14 }}>
+              <View style={styles.kpiGrid}>
+                <MetricTile
+                  label="Avg Utilisation"
+                  value={`${kpis.utilisationPct}%`}
+                  delta="-6% vs target"
+                  deltaTone="customsPending"
+                  subtitle={kpis.quietRoute}
+                  sparklineData={[64, 62, 60, 59, 57, 58]}
                 />
-                <Text
-                  style={[
-                    M3Typography.titleSmall,
-                    M3Typography.tabularNums,
-                    { color: LatitudeTokens.status.customsPending.fg, flex: 1 },
-                  ]}
-                >
-                  {kpis.quietRoute} is {kpis.utilisationPct}% utilised · {pendingConsolidatorsCount}{' '}
-                  consolidators awaiting approval
+                <MetricTile
+                  label="Monthly Shipments"
+                  value={String(kpis.shipmentsCount)}
+                  delta="+18%"
+                  deltaTone="delivered"
+                  subtitle="Active corridors"
+                  sparklineData={[98, 108, 114, 126, 134, 143]}
+                />
+                <MetricTile
+                  label="Platform Revenue"
+                  value={`MYR ${(kpis.revenueMYR / 1000).toFixed(0)}k`}
+                  delta="+14%"
+                  deltaTone="atCfs"
+                  subtitle={`MYR ${kpis.revenueMYR.toLocaleString('en-US')}`}
+                  sparklineData={[26, 29, 31, 33, 35, 38]}
+                  mono
+                />
+                <MetricTile
+                  label="Open Disputes"
+                  value={String(openDisputesCount)}
+                  delta={openDisputesCount > 0 ? 'Action' : 'Clear'}
+                  deltaTone={openDisputesCount > 0 ? 'disputed' : 'delivered'}
+                  subtitle="Cargo unmasked only when open"
+                  sparklineData={[4, 3, 5, 4, 3, openDisputesCount]}
+                />
+              </View>
+
+              <SurfaceCard variant="elevated" padding={16} gap={12}>
+                <View style={styles.cardHead}>
+                  <View style={{ gap: 2 }}>
+                    <Text style={[M3Typography.titleSmall, { color: colors.onSurface, fontFamily: fonts.displayBold }]}>
+                      20GP Corridor Utilisation
+                    </Text>
+                    <Text style={[M3Typography.bodySmall, { color: colors.onSurfaceVariant }]}>
+                      Target optimal zone: 60%–90% · Ready to seal: ≥91%
+                    </Text>
+                  </View>
+                  <PremiumButton
+                    label="Adjust Pricing"
+                    size="sm"
+                    variant="outlined"
+                    onPress={() => setSection('pricing')}
+                  />
+                </View>
+                <MiniBarChart data={UTILISATION_DATA} height={150} />
+              </SurfaceCard>
+
+              <SurfaceCard variant="elevated" padding={16} gap={12}>
+                <View style={styles.cardHead}>
+                  <View style={{ gap: 2 }}>
+                    <Text style={[M3Typography.titleSmall, { color: colors.onSurface, fontFamily: fonts.displayBold }]}>
+                      Shipment Privacy Oversight
+                    </Text>
+                    <Text style={[M3Typography.bodySmall, { color: colors.onSurfaceVariant }]}>
+                      Cargo details stay masked unless a formal dispute is open. Customs records are read-only.
+                    </Text>
+                  </View>
+                </View>
+                <DataTable
+                  columns={shipmentColumns}
+                  rows={shipments}
+                  rowKey={(r) => r.id}
+                  pinAccent={(r) => (r.disputeStatus === 'OPEN' ? LatitudeTokens.statusDot.disputed : undefined)}
+                  density="compact"
+                  minTableWidth={760}
+                />
+              </SurfaceCard>
+            </View>
+          ) : null}
+
+          {/* APPROVALS */}
+          {section === 'approvals' ? (
+            <SurfaceCard variant="elevated" padding={16} gap={12}>
+              <View style={styles.cardHead}>
+                <View style={{ gap: 2 }}>
+                  <Text style={[M3Typography.titleMedium, { color: colors.onSurface, fontFamily: fonts.displayBold }]}>
+                    Consolidator Approvals
+                  </Text>
+                  <Text style={[M3Typography.bodySmall, { color: colors.onSurfaceVariant }]}>
+                    Click any applicant row to review license credentials and approve or reject.
+                  </Text>
+                </View>
+                <StatusPill label={`${pendingConsolidatorsCount} Pending`} tone="customsPending" />
+              </View>
+              <DataTable
+                columns={applicantColumns}
+                rows={consolidators}
+                rowKey={(a) => a.id}
+                onSelectRow={(a) => setSelectedApplicant(a)}
+                pinAccent={(a) => (a.status === 'PENDING' ? LatitudeTokens.statusDot.customsPending : undefined)}
+                density="compact"
+                minTableWidth={580}
+              />
+            </SurfaceCard>
+          ) : null}
+
+          {/* MULTI-CORRIDOR PRICING & LIVE SIMULATOR */}
+          {section === 'pricing' ? (
+            <View style={{ gap: 14 }}>
+              <SurfaceCard variant="elevated" padding={16} gap={14}>
+                <Text style={[M3Typography.titleMedium, { color: colors.onSurface, fontFamily: fonts.displayBold }]}>
+                  Corridor Pricing & Commission Matrix
                 </Text>
-              </View>
 
-              <View style={isDesktop ? styles.kpiRow : styles.stackGrid}>
-                {[
-                  ['Utilisation', `${kpis.utilisationPct}%`, 'Batam 20GP fill avg'],
-                  ['Shipments', `${kpis.shipmentsCount}`, 'Active & cleared LCL'],
-                  ['Revenue', `MYR ${kpis.revenueMYR.toLocaleString()}`, 'Monthly gross fee'],
-                ].map(([label, val, sub]) => (
-                  <View key={label} style={isDesktop ? styles.flex1 : styles.fullWidth}>
-                    <M3Card>
-                      <Text style={[M3Typography.labelMedium, { color: colors.onSurfaceVariant }]}>
-                        {label}
-                      </Text>
-                      <Text
-                        style={[
-                          M3Typography.headlineSmall,
-                          M3Typography.tabularNums,
-                          { color: colors.primary },
-                        ]}
-                      >
-                        {val}
-                      </Text>
-                      <Text style={[M3Typography.bodySmall, { color: colors.onSurfaceVariant }]}>
-                        {sub}
-                      </Text>
-                    </M3Card>
-                  </View>
-                ))}
-              </View>
-            </>
-          )}
-
-          {/* Middle Split Row: Consolidator Approvals + Quiet Route Pricing Rules */}
-          <View style={isDesktop ? styles.twoColGrid : styles.stackGrid}>
-            {(section === 'dashboard' || section === 'users' || isDesktop) && (
-              <View style={isDesktop ? styles.flex1 : styles.fullWidth}>
-                <M3Card>
-                  <View style={styles.rowBetween}>
-                    <Text style={[M3Typography.titleMedium, { color: colors.onSurface }]}>
-                      Approve users ({pendingConsolidatorsCount} pending)
-                    </Text>
-                    <Text style={[M3Typography.labelSmall, { color: colors.onSurfaceVariant }]}>
-                      Consolidators
-                    </Text>
-                  </View>
-
-                  {consolidators.map((app) => {
-                    const badgePalette =
-                      app.status === 'APPROVED'
-                        ? LatitudeTokens.status.cleared
-                        : app.status === 'REJECTED'
-                        ? LatitudeTokens.status.mismatchAlert
-                        : LatitudeTokens.status.customsPending;
-
+                {/* Select ANY corridor */}
+                <View style={styles.corridorTabs}>
+                  {pricingRules.map((rule) => {
+                    const active = rule.id === activeRule.id;
                     return (
-                      <View
-                        key={app.id}
+                      <Pressable
+                        key={rule.id}
+                        onPress={() => selectRule(rule)}
                         style={[
-                          styles.compactRow,
+                          styles.corridorTab,
+                          webStyle({ cursor: 'pointer' }),
                           {
-                            backgroundColor: colors.surfaceContainerLow,
-                            borderColor: colors.outlineVariant,
+                            backgroundColor: active ? colors.primaryContainer : colors.surfaceContainerLow,
+                            borderColor: active ? colors.primary : colors.outlineVariant,
                           },
                         ]}
                       >
-                        <View style={styles.flex1}>
-                          <Text style={[M3Typography.titleSmall, { color: colors.onSurface }]}>
-                            {app.companyName}
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                          <Text style={[M3Typography.titleSmall, { color: active ? colors.onPrimaryContainer : colors.onSurface, fontFamily: fonts.sansBold }]}>
+                            {rule.corridor}
                           </Text>
-                          <Text
-                            style={[
-                              M3Typography.bodySmall,
-                              M3Typography.tabularNums,
-                              { color: colors.onSurfaceVariant },
-                            ]}
-                          >
-                            {app.hub} · {app.licenseCode}
-                          </Text>
+                          {rule.isQuietRoute ? <StatusPill label="Quiet" tone="customsPending" /> : null}
                         </View>
-
-                        <View
-                          style={[
-                            styles.statusPill,
-                            {
-                              backgroundColor: badgePalette.bg,
-                              borderColor: badgePalette.border,
-                            },
-                          ]}
-                        >
-                          <Text style={[M3Typography.labelSmall, { color: badgePalette.fg }]}>
-                            {app.status === 'APPROVED'
-                              ? 'Approved'
-                              : app.status === 'REJECTED'
-                              ? 'Rejected'
-                              : 'Pending'}
-                          </Text>
-                        </View>
-
-                        {app.status === 'PENDING' && (
-                          <View style={styles.inlineBtns}>
-                            <M3Button
-                              label="Approve"
-                              variant="tonal"
-                              onPress={() => approveApplicant(app.id)}
-                            />
-                            <M3Button
-                              label="Reject"
-                              variant="outlined"
-                              onPress={() => rejectApplicant(app.id)}
-                            />
-                          </View>
-                        )}
-                      </View>
+                        <Text style={[M3Typography.labelSmall, M3Typography.tabularNums, { color: active ? colors.onPrimaryContainer : colors.onSurfaceVariant, fontFamily: fonts.monoMedium }]}>
+                          MYR {rule.ratePerCbmMYR.toFixed(2)}/CBM · {rule.commissionPct.toFixed(1)}% fee
+                        </Text>
+                      </Pressable>
                     );
                   })}
-                </M3Card>
-              </View>
-            )}
+                </View>
 
-            {(section === 'dashboard' || section === 'pricing' || isDesktop) && (
-              <View style={isDesktop ? styles.flex1 : styles.fullWidth}>
-                <M3Card>
-                  <View style={styles.rowBetween}>
-                    <Text style={[M3Typography.titleMedium, { color: colors.onSurface }]}>
-                      Pricing rules
+                <View style={width >= 760 ? styles.splitPane : styles.stackPane}>
+                  <View style={[styles.editorCard, { backgroundColor: colors.surfaceContainerLow, borderColor: colors.outlineVariant }]}>
+                    <Text style={[M3Typography.labelMedium, { color: colors.onSurface, fontFamily: fonts.sansBold }]}>
+                      Edit {activeRule.corridor}
                     </Text>
-                    <Text style={[M3Typography.labelSmall, { color: colors.secondary }]}>
-                      Quiet route: {quietRule.corridor}
-                    </Text>
-                  </View>
-
-                  <View style={styles.ruleControlRow}>
-                    <Text style={[M3Typography.bodyMedium, { color: colors.onSurfaceVariant }]}>
-                      Freight Rate (MYR/CBM)
-                    </Text>
-                    <View style={styles.stepperGroup}>
-                      <Pressable
-                        onPress={() => setRateDraft((r) => Math.max(50, round2(r - 5)))}
-                        accessibilityRole="button"
-                        accessibilityLabel="Decrease freight rate"
-                        style={[styles.stepBtn, { borderColor: colors.outlineVariant }]}
-                      >
-                        <Text style={[M3Typography.titleSmall, { color: colors.onSurface }]}>
-                          -
+                    <View style={styles.inputRow}>
+                      <View style={{ flex: 1, gap: 4 }}>
+                        <Text style={[M3Typography.labelSmall, { color: colors.onSurfaceVariant }]}>
+                          Rate / CBM (MYR ≥ 50)
                         </Text>
-                      </Pressable>
-                      <Text
-                        style={[
-                          M3Typography.titleSmall,
-                          M3Typography.tabularNums,
-                          { color: colors.onSurface },
-                        ]}
-                      >
-                        MYR {rateDraft.toFixed(2)}
-                      </Text>
-                      <Pressable
-                        onPress={() => setRateDraft((r) => round2(r + 5))}
-                        accessibilityRole="button"
-                        accessibilityLabel="Increase freight rate"
-                        style={[styles.stepBtn, { borderColor: colors.outlineVariant }]}
-                      >
-                        <Text style={[M3Typography.titleSmall, { color: colors.onSurface }]}>
-                          +
-                        </Text>
-                      </Pressable>
-                    </View>
-                  </View>
-
-                  <View style={styles.ruleControlRow}>
-                    <Text style={[M3Typography.bodyMedium, { color: colors.onSurfaceVariant }]}>
-                      Platform Commission (%)
-                    </Text>
-                    <View style={styles.stepperGroup}>
-                      <Pressable
-                        onPress={() => setCommissionDraft((c) => Math.max(2, round2(c - 0.5)))}
-                        accessibilityRole="button"
-                        accessibilityLabel="Decrease commission"
-                        style={[styles.stepBtn, { borderColor: colors.outlineVariant }]}
-                      >
-                        <Text style={[M3Typography.titleSmall, { color: colors.onSurface }]}>
-                          -
-                        </Text>
-                      </Pressable>
-                      <Text
-                        style={[
-                          M3Typography.titleSmall,
-                          M3Typography.tabularNums,
-                          { color: colors.onSurface },
-                        ]}
-                      >
-                        {commissionDraft.toFixed(1)}%
-                      </Text>
-                      <Pressable
-                        onPress={() => setCommissionDraft((c) => Math.min(25, round2(c + 0.5)))}
-                        accessibilityRole="button"
-                        accessibilityLabel="Increase commission"
-                        style={[styles.stepBtn, { borderColor: colors.outlineVariant }]}
-                      >
-                        <Text style={[M3Typography.titleSmall, { color: colors.onSurface }]}>
-                          +
-                        </Text>
-                      </Pressable>
-                    </View>
-                  </View>
-
-                  {pricingFeedback && (
-                    <Text
-                      style={[
-                        M3Typography.bodySmall,
-                        M3Typography.tabularNums,
-                        { color: LatitudeTokens.status.cleared.fg },
-                      ]}
-                    >
-                      {pricingFeedback}
-                    </Text>
-                  )}
-
-                  <M3Button label="Save Pricing Rule" onPress={handleSavePricing} />
-                </M3Card>
-              </View>
-            )}
-          </View>
-
-          {/* Bottom Split: Disputes Split-View + Masked Cargo / Read-Only Customs Oversight */}
-          {(section === 'dashboard' || section === 'disputes' || isDesktop) && (
-            <View style={isDesktop ? styles.twoColGrid : styles.stackGrid}>
-              <View style={isDesktop ? styles.flex1 : styles.fullWidth}>
-                <M3Card>
-                  <View style={styles.rowBetween}>
-                    <Text style={[M3Typography.titleMedium, { color: colors.onSurface }]}>
-                      Disputes ({disputes.filter((d) => d.status === 'OPEN').length} open)
-                    </Text>
-                    <Text style={[M3Typography.labelSmall, { color: colors.onSurfaceVariant }]}>
-                      Both sides in one view
-                    </Text>
-                  </View>
-
-                  <View style={styles.disputeTabs}>
-                    {disputes.map((d) => {
-                      const active = d.id === selectedDispute.id;
-                      return (
-                        <Pressable
-                          key={d.id}
-                          onPress={() => selectDispute(d.id)}
-                          accessibilityRole="button"
+                        <TextInput
+                          keyboardType="numeric"
+                          value={rateDraft}
+                          onChangeText={setRateDraft}
                           style={[
-                            styles.disputeChip,
+                            styles.numInput,
+                            M3Typography.tabularNums,
                             {
-                              backgroundColor: active
-                                ? colors.primary
-                                : colors.surfaceContainerLow,
-                              borderColor: active ? colors.primary : colors.outlineVariant,
+                              color: colors.onSurface,
+                              backgroundColor: colors.surfaceContainerLowest,
+                              borderColor: colors.outline,
+                              fontFamily: fonts.monoSemiBold,
                             },
                           ]}
-                        >
-                          <Text
-                            style={[
-                              M3Typography.labelSmall,
-                              M3Typography.tabularNums,
-                              {
-                                color: active ? colors.onPrimary : colors.onSurface,
-                              },
-                            ]}
-                          >
-                            {d.shipmentId} ({d.status === 'OPEN' ? 'Open' : 'Resolved'})
-                          </Text>
-                        </Pressable>
-                      );
-                    })}
-                  </View>
-
-                  <View style={styles.splitSides}>
-                    <View
-                      style={[
-                        styles.sideBox,
-                        {
-                          backgroundColor: colors.surfaceContainerLow,
-                          borderColor: colors.outlineVariant,
-                        },
-                      ]}
-                    >
-                      <Text style={[M3Typography.labelSmall, { color: colors.primary }]}>
-                        EXPORTER SIDE
-                      </Text>
-                      <Text style={[M3Typography.bodySmall, { color: colors.onSurface }]}>
-                        {selectedDispute.exporterClaim}
-                      </Text>
-                    </View>
-                    <View
-                      style={[
-                        styles.sideBox,
-                        {
-                          backgroundColor: colors.surfaceContainerLow,
-                          borderColor: colors.outlineVariant,
-                        },
-                      ]}
-                    >
-                      <Text style={[M3Typography.labelSmall, { color: colors.primary }]}>
-                        WAREHOUSE CFS PROOF
-                      </Text>
-                      <Text style={[M3Typography.bodySmall, { color: colors.onSurface }]}>
-                        {selectedDispute.warehouseProof}
-                      </Text>
-                    </View>
-                  </View>
-
-                  {selectedDispute.status === 'RESOLVED' ? (
-                    <View
-                      style={[
-                        styles.alertBanner,
-                        {
-                          backgroundColor: LatitudeTokens.status.cleared.bg,
-                          borderColor: LatitudeTokens.status.cleared.border,
-                        },
-                      ]}
-                    >
-                      <Ionicons
-                        name="checkmark-circle"
-                        size={18}
-                        color={LatitudeTokens.status.cleared.fg}
-                      />
-                      <Text
-                        style={[
-                          M3Typography.bodySmall,
-                          { color: LatitudeTokens.status.cleared.fg, flex: 1 },
-                        ]}
-                      >
-                        Resolved: {selectedDispute.resolutionNote}
-                      </Text>
-                    </View>
-                  ) : (
-                    <M3Button
-                      label="Resolve Dispute"
-                      onPress={() =>
-                        resolveAdminDispute(
-                          selectedDispute.id,
-                          `Settled ${selectedDispute.deltaLabel} variance using CFS scan proof.`
-                        )
-                      }
-                    />
-                  )}
-                </M3Card>
-              </View>
-
-              <View style={isDesktop ? styles.flex1 : styles.fullWidth}>
-                <M3Card>
-                  <View style={styles.rowBetween}>
-                    <Text style={[M3Typography.titleMedium, { color: colors.onSurface }]}>
-                      Cargo & Customs Oversight
-                    </Text>
-                    <Text style={[M3Typography.labelSmall, { color: colors.onSurfaceVariant }]}>
-                      Customs: Read-Only
-                    </Text>
-                  </View>
-
-                  {shipments.map((s) => (
-                    <View
-                      key={s.id}
-                      style={[
-                        styles.compactRow,
-                        {
-                          backgroundColor: colors.surfaceContainerLow,
-                          borderColor: colors.outlineVariant,
-                        },
-                      ]}
-                    >
-                      <View style={styles.flex1}>
-                        <Text
-                          style={[
-                            M3Typography.labelLarge,
-                            M3Typography.tabularNums,
-                            { color: colors.onSurface },
-                          ]}
-                        >
-                          {s.id} · {s.commodity}
+                        />
+                      </View>
+                      <View style={{ flex: 1, gap: 4 }}>
+                        <Text style={[M3Typography.labelSmall, { color: colors.onSurfaceVariant }]}>
+                          Commission % (2–25%)
                         </Text>
-                        <Text
+                        <TextInput
+                          keyboardType="numeric"
+                          value={commDraft}
+                          onChangeText={setCommDraft}
                           style={[
-                            M3Typography.bodySmall,
+                            styles.numInput,
                             M3Typography.tabularNums,
-                            { color: colors.onSurfaceVariant },
+                            {
+                              color: colors.onSurface,
+                              backgroundColor: colors.surfaceContainerLowest,
+                              borderColor: colors.outline,
+                              fontFamily: fonts.monoSemiBold,
+                            },
                           ]}
-                        >
-                          {s.corridor} · Customs: {s.customsReadOnly ? 'Read-Only' : 'Editable'}
-                          {s.measuredCbm !== null
-                            ? ` · Measured ${s.measuredCbm.toFixed(2)} CBM`
-                            : ' · Cargo masked outside open dispute'}
+                        />
+                      </View>
+                    </View>
+                    {pricingError ? (
+                      <Text style={[M3Typography.bodySmall, { color: colors.error, fontFamily: fonts.sansMedium }]}>
+                        {pricingError}
+                      </Text>
+                    ) : null}
+                    <PremiumButton label="Save Pricing Rule" icon="save-outline" onPress={handleSaveRule} />
+                  </View>
+
+                  {/* Live What-If Simulator */}
+                  <View style={[styles.editorCard, { backgroundColor: statusPalette.atCfs.bg, borderColor: statusPalette.atCfs.border }]}>
+                    <Text style={[M3Typography.labelSmall, { color: statusPalette.atCfs.fg, fontFamily: fonts.sansBold, letterSpacing: 0.6 }]}>
+                      LIVE WHAT-IF SIMULATOR (1.20 CBM)
+                    </Text>
+                    {[
+                      ['Exporter Freight', `MYR ${simFreight.toFixed(2)}`],
+                      [`Platform Fee (${simComm.toFixed(1)}%)`, `MYR ${simPlatformFee.toFixed(2)}`],
+                      ['Consolidator Net', `MYR ${simConsolidatorNet.toFixed(2)}`],
+                    ].map(([k, v]) => (
+                      <View key={k} style={styles.simRow}>
+                        <Text style={[M3Typography.bodyMedium, { color: statusPalette.atCfs.fg, fontFamily: fonts.sansMedium }]}>
+                          {k}
+                        </Text>
+                        <Text style={[M3Typography.titleSmall, M3Typography.tabularNums, { color: statusPalette.atCfs.fg, fontFamily: fonts.monoSemiBold }]}>
+                          {v}
                         </Text>
                       </View>
-                      <StatusBadge state={s.state} />
-                    </View>
-                  ))}
-                </M3Card>
-              </View>
+                    ))}
+                  </View>
+                </View>
+              </SurfaceCard>
             </View>
-          )}
+          ) : null}
 
-          {/* 5. Monthly Report Export */}
-          {(section === 'dashboard' || section === 'reports' || isDesktop) && (
-            <M3Card>
-              <View style={styles.rowBetween}>
-                <View style={styles.flex1}>
-                  <Text style={[M3Typography.titleMedium, { color: colors.onSurface }]}>
-                    Monthly Operations Report
+          {/* DISPUTE RESOLUTION SPLIT-VIEW + PRIVACY SHIELD */}
+          {section === 'disputes' ? (
+            <View style={{ gap: 14 }}>
+              <SurfaceCard variant="elevated" padding={16} gap={14}>
+                <View style={styles.cardHead}>
+                  <Text style={[M3Typography.titleMedium, { color: colors.onSurface, fontFamily: fonts.displayBold }]}>
+                    Dispute Resolution Split-View
+                  </Text>
+                  <StatusPill label={`${openDisputesCount} Open`} tone={openDisputesCount > 0 ? 'disputed' : 'delivered'} />
+                </View>
+
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+                  {disputes.map((d) => {
+                    const active = d.id === selectedDispute.id;
+                    return (
+                      <Pressable
+                        key={d.id}
+                        onPress={() => selectDispute(d.id)}
+                        style={[
+                          styles.disputeChip,
+                          webStyle({ cursor: 'pointer' }),
+                          {
+                            backgroundColor: active ? colors.primary : colors.surfaceContainerLow,
+                            borderColor: active ? colors.primary : colors.outlineVariant,
+                          },
+                        ]}
+                      >
+                        <Text style={[M3Typography.monoSmall, { color: active ? colors.onPrimary : colors.onSurface, fontFamily: fonts.monoSemiBold }]}>
+                          {d.id}
+                        </Text>
+                        <Text style={[M3Typography.labelSmall, { color: active ? '#7AEBFF' : colors.onSurfaceVariant, fontFamily: fonts.sansMedium }]}>
+                          {d.status}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </ScrollView>
+
+                {/* Privacy-Shield Banner */}
+                <ExceptionCallout
+                  severity={selectedDispute.status === 'OPEN' ? 'warning' : 'info'}
+                  compact
+                  title={
+                    selectedDispute.status === 'OPEN'
+                      ? `Privacy Shield Temporarily Lifted · ${selectedDispute.shipmentId}`
+                      : `Cargo Re-Masked · ${selectedDispute.shipmentId}`
+                  }
+                  metricBadge={selectedDispute.deltaLabel}
+                  description={
+                    selectedDispute.status === 'OPEN'
+                      ? 'Cargo details are visible strictly during open dispute review and will automatically re-mask once resolved.'
+                      : 'This dispute is closed. Cargo volume and commodity are protected in oversight tables.'
+                  }
+                />
+
+                {/* Side-by-Side Comparison */}
+                <View style={width >= 760 ? styles.splitPane : styles.stackPane}>
+                  <View style={[styles.sideCard, { backgroundColor: colors.surfaceContainerLow, borderColor: colors.outlineVariant }]}>
+                    <Text style={[M3Typography.labelSmall, { color: colors.primary, fontFamily: fonts.sansBold, letterSpacing: 0.5 }]}>
+                      EXPORTER CLAIM
+                    </Text>
+                    <Text style={[M3Typography.bodyMedium, { color: colors.onSurface, fontFamily: fonts.sansRegular }]}>
+                      {selectedDispute.exporterClaim}
+                    </Text>
+                  </View>
+                  <View style={[styles.sideCard, { backgroundColor: statusPalette.mismatchAlert.bg, borderColor: statusPalette.mismatchAlert.border }]}>
+                    <Text style={[M3Typography.labelSmall, { color: statusPalette.mismatchAlert.fg, fontFamily: fonts.sansBold, letterSpacing: 0.5 }]}>
+                      WAREHOUSE CFS PROOF
+                    </Text>
+                    <Text style={[M3Typography.bodyMedium, { color: statusPalette.mismatchAlert.fg, fontFamily: fonts.sansRegular }]}>
+                      {selectedDispute.warehouseProof}
+                    </Text>
+                  </View>
+                </View>
+
+                {selectedDispute.status === 'OPEN' ? (
+                  <View style={{ gap: 10 }}>
+                    <TextInput
+                      value={resolutionNote}
+                      onChangeText={setResolutionNote}
+                      multiline
+                      placeholder="Enter formal resolution decision…"
+                      placeholderTextColor={colors.onSurfaceVariant}
+                      style={[
+                        styles.noteInput,
+                        {
+                          color: colors.onSurface,
+                          backgroundColor: colors.surfaceContainerLow,
+                          borderColor: colors.outlineVariant,
+                          fontFamily: fonts.sansRegular,
+                        },
+                      ]}
+                    />
+                    <PremiumButton
+                      label="Resolve & Re-Mask Cargo"
+                      icon="shield-checkmark-outline"
+                      onPress={handleResolveDispute}
+                    />
+                  </View>
+                ) : null}
+              </SurfaceCard>
+            </View>
+          ) : null}
+
+          {/* READ-ONLY CUSTOMS AUDIT VIEWER */}
+          {section === 'customs' ? (
+            <SurfaceCard variant="elevated" padding={16} gap={12}>
+              <View style={[styles.lockBanner, { backgroundColor: colors.surfaceContainerLow, borderColor: colors.outline }]}>
+                <Ionicons name="lock-closed" size={20} color={colors.primary} />
+                <View style={{ flex: 1 }}>
+                  <Text style={[M3Typography.labelLarge, { color: colors.onSurface, fontFamily: fonts.sansBold }]}>
+                    Audit Integrity · Strictly Read-Only
                   </Text>
                   <Text style={[M3Typography.bodySmall, { color: colors.onSurfaceVariant }]}>
-                    Export platform utilisation, disputes, and revenue audit pack
+                    Filed CEISA 4.0 and uCustoms declarations cannot be altered by Platform Admin accounts.
                   </Text>
                 </View>
-                <M3Button label="Export report" onPress={exportMonthlyReport} />
+                <StatusPill label="Read-Only" tone="booked" />
               </View>
 
-              {lastReport && (
-                <View
-                  style={[
-                    styles.alertBanner,
-                    {
-                      backgroundColor: LatitudeTokens.status.cleared.bg,
-                      borderColor: LatitudeTokens.status.cleared.border,
-                    },
-                  ]}
-                >
-                  <Ionicons
-                    name="document-attach"
-                    size={20}
-                    color={LatitudeTokens.status.cleared.fg}
-                  />
-                  <Text
-                    style={[
-                      M3Typography.bodySmall,
-                      M3Typography.tabularNums,
-                      { color: LatitudeTokens.status.cleared.fg, flex: 1 },
-                    ]}
-                  >
-                    CSV/PDF Ready ({lastReport.generatedAt}): Utilisation {lastReport.utilisationPct}% ·
-                    Shipments {lastReport.shipmentsCount} · Revenue MYR{' '}
-                    {lastReport.revenueMYR.toLocaleString()} · Open Disputes {lastReport.openDisputes}
+              <DataTable
+                columns={shipmentColumns}
+                rows={shipments}
+                rowKey={(r) => r.id}
+                density="compact"
+                minTableWidth={760}
+              />
+            </SurfaceCard>
+          ) : null}
+
+          {/* REPORTS */}
+          {section === 'reports' ? (
+            <SurfaceCard variant="elevated" padding={16} gap={12}>
+              <View style={styles.cardHead}>
+                <View style={{ gap: 2 }}>
+                  <Text style={[M3Typography.titleMedium, { color: colors.onSurface, fontFamily: fonts.displayBold }]}>
+                    Executive Monthly Reports
+                  </Text>
+                  <Text style={[M3Typography.bodySmall, { color: colors.onSurfaceVariant }]}>
+                    Export utilisation, revenue, and open dispute snapshots in CSV format.
                   </Text>
                 </View>
+                <PremiumButton
+                  label="Generate Report"
+                  icon="download-outline"
+                  onPress={handleExportReport}
+                />
+              </View>
+
+              {lastReport ? (
+                <View style={[styles.csvBox, { backgroundColor: colors.surfaceContainerLow, borderColor: colors.outlineVariant }]}>
+                  <Text style={[M3Typography.labelSmall, { color: colors.secondary, fontFamily: fonts.monoSemiBold }]}>
+                    Generated {lastReport.generatedAt}
+                  </Text>
+                  {lastReport.csvRows.map((row, idx) => (
+                    <Text
+                      key={`${row}-${idx}`}
+                      style={[M3Typography.monoSmall, { color: colors.onSurface, fontFamily: fonts.monoMedium }]}
+                    >
+                      {row}
+                    </Text>
+                  ))}
+                </View>
+              ) : (
+                <Text style={[M3Typography.bodySmall, { color: colors.onSurfaceVariant }]}>
+                  Click “Generate Report” to build the latest CSV summary.
+                </Text>
               )}
-            </M3Card>
-          )}
+            </SurfaceCard>
+          ) : null}
         </ScrollView>
       </View>
+
+      {/* Consolidator Applicant Vetting Drawer */}
+      <BottomSheetModal
+        visible={selectedApplicant !== null}
+        onClose={() => setSelectedApplicant(null)}
+        title={selectedApplicant?.companyName ?? 'Applicant Review'}
+        subtitle={selectedApplicant ? `${selectedApplicant.hub} · ${selectedApplicant.licenseCode}` : undefined}
+        footer={
+          selectedApplicant?.status === 'PENDING' ? (
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <PremiumButton
+                label="Reject"
+                variant="danger"
+                onPress={() => {
+                  rejectApplicant(selectedApplicant.id);
+                  setSelectedApplicant(null);
+                  showToast({ tone: 'warning', title: 'Applicant Rejected', description: selectedApplicant.companyName });
+                }}
+                style={{ flex: 1 }}
+              />
+              <PremiumButton
+                label="Approve Consolidator"
+                icon="checkmark-circle"
+                onPress={() => {
+                  approveApplicant(selectedApplicant.id);
+                  setSelectedApplicant(null);
+                  showToast({ tone: 'success', title: 'Consolidator Approved', description: selectedApplicant.companyName });
+                }}
+                style={{ flex: 1.6 }}
+              />
+            </View>
+          ) : (
+            <PremiumButton label="Close" variant="outlined" onPress={() => setSelectedApplicant(null)} />
+          )
+        }
+      >
+        {selectedApplicant ? (
+          <View style={{ gap: 10 }}>
+            {[
+              ['Application ID', selectedApplicant.id],
+              ['Gateway Hub', selectedApplicant.hub],
+              ['License Code', selectedApplicant.licenseCode],
+              ['Current Status', selectedApplicant.status],
+            ].map(([k, v]) => (
+              <View key={k} style={styles.simRow}>
+                <Text style={[M3Typography.labelMedium, { color: colors.onSurfaceVariant }]}>{k}</Text>
+                <Text style={[M3Typography.labelLarge, { color: colors.onSurface, fontFamily: fonts.monoSemiBold }]}>
+                  {v}
+                </Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
+      </BottomSheetModal>
+
+      {/* Report Preview Modal */}
+      <BottomSheetModal
+        visible={reportModalOpen}
+        onClose={() => setReportModalOpen(false)}
+        title="Monthly Report Preview"
+        subtitle={lastReport ? `Generated ${lastReport.generatedAt}` : undefined}
+        footer={<PremiumButton label="Done" onPress={() => setReportModalOpen(false)} />}
+      >
+        {lastReport ? (
+          <View style={[styles.csvBox, { backgroundColor: colors.surfaceContainerLow, borderColor: colors.outlineVariant }]}>
+            {lastReport.csvRows.map((row, idx) => (
+              <Text
+                key={`${row}-${idx}`}
+                style={[M3Typography.monoSmall, { color: colors.onSurface, fontFamily: fonts.monoMedium }]}
+              >
+                {row}
+              </Text>
+            ))}
+          </View>
+        ) : null}
+      </BottomSheetModal>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-  },
-  topBar: {
-    minHeight: 60,
-    paddingHorizontal: 16,
+  safe: { flex: 1 },
+  body: { flex: 1, flexDirection: 'row' },
+  content: { padding: 16, paddingBottom: 40, gap: 14 },
+  mobileTabs: {
+    paddingHorizontal: 14,
     paddingVertical: 8,
+    gap: 8,
     borderBottomWidth: 1,
+  },
+  mobileTabChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: M3Shape.cornerFull,
+    borderWidth: 1,
+  },
+  kpiGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+  },
+  cardHead: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 12,
+    gap: 10,
     flexWrap: 'wrap',
   },
-  topTitleGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    flex: 1,
-    minWidth: 240,
-  },
-  topActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  rbacPill: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: M3Shape.cornerFull,
-  },
-  themeBtn: {
-    minHeight: LatitudeTokens.density.minTouchTarget,
-    paddingHorizontal: 10,
+  maskedBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-  },
-  desktopShell: {
-    flex: 1,
-    flexDirection: 'row',
-  },
-  mobileShell: {
-    flex: 1,
-  },
-  navRail: {
-    width: 96,
-    borderRightWidth: 1,
-    paddingVertical: 12,
     paddingHorizontal: 8,
-    gap: 8,
-  },
-  navStrip: {
-    flexDirection: 'row',
-    borderBottomWidth: 1,
-    padding: 8,
-    gap: 6,
-    flexWrap: 'wrap',
-  },
-  railItem: {
-    minHeight: LatitudeTokens.density.minTouchTarget,
-    borderRadius: M3Shape.cornerMedium,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 8,
-    paddingHorizontal: 8,
-    gap: 4,
-    flexShrink: 0,
-  },
-  workspaceScroll: {
-    padding: 16,
-    gap: 14,
-  },
-  alertBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    padding: 10,
-    borderRadius: M3Shape.cornerMedium,
+    paddingVertical: 3,
+    borderRadius: M3Shape.cornerFull,
     borderWidth: 1,
   },
-  kpiRow: {
+  corridorTabs: {
     flexDirection: 'row',
-    gap: 12,
+    flexWrap: 'wrap',
+    gap: 10,
   },
-  twoColGrid: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 14,
-  },
-  stackGrid: {
-    gap: 12,
-  },
-  rowBetween: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: 8,
-  },
-  compactRow: {
-    minHeight: LatitudeTokens.density.compactRowHeight + 12,
+  corridorTab: {
+    flex: 1,
+    minWidth: 220,
     borderRadius: M3Shape.cornerMedium,
+    borderWidth: 1,
+    padding: 12,
+    gap: 4,
+  },
+  splitPane: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  stackPane: {
+    gap: 12,
+  },
+  editorCard: {
+    flex: 1,
+    borderRadius: M3Shape.cornerMedium,
+    borderWidth: 1,
+    padding: 14,
+    gap: 12,
+  },
+  inputRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  numInput: {
+    minHeight: 42,
+    borderRadius: M3Shape.cornerSmall,
     borderWidth: 1,
     paddingHorizontal: 10,
-    paddingVertical: 8,
+    fontSize: 14,
+  },
+  simRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
-    flexWrap: 'wrap',
-  },
-  statusPill: {
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: M3Shape.cornerFull,
-    borderWidth: 1,
-  },
-  inlineBtns: {
-    flexDirection: 'row',
-    gap: 6,
-  },
-  ruleControlRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepperGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepBtn: {
-    width: LatitudeTokens.density.minTouchTarget,
-    height: LatitudeTokens.density.minTouchTarget,
-    borderRadius: M3Shape.cornerMedium,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  disputeTabs: {
-    flexDirection: 'row',
-    gap: 8,
-    flexWrap: 'wrap',
   },
   disputeChip: {
-    minHeight: 38,
     paddingHorizontal: 12,
+    paddingVertical: 7,
     borderRadius: M3Shape.cornerFull,
     borderWidth: 1,
-    justifyContent: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
-  splitSides: {
-    gap: 8,
-  },
-  sideBox: {
+  sideCard: {
+    flex: 1,
     borderRadius: M3Shape.cornerMedium,
     borderWidth: 1,
-    padding: 10,
-    gap: 4,
+    padding: 14,
+    gap: 6,
   },
-  flex1: {
-    flex: 1,
-    minWidth: 0,
+  noteInput: {
+    minHeight: 72,
+    borderRadius: M3Shape.cornerControl,
+    borderWidth: 1,
+    padding: 12,
+    fontSize: 14,
+    textAlignVertical: 'top',
   },
-  fullWidth: {
-    width: '100%',
+  lockBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    padding: 12,
+    borderRadius: M3Shape.cornerMedium,
+    borderWidth: 1,
+  },
+  csvBox: {
+    borderRadius: M3Shape.cornerMedium,
+    borderWidth: 1,
+    padding: 12,
+    gap: 6,
   },
 });
