@@ -1,5 +1,5 @@
 /*
- * Smart LCL Design Tokens — Material 3 Design Kit + Flexport Latitude
+ * Smart LCL Design Tokens — Material 3 Design Kit + Flexport Latitude (v2.0.0)
  * Generated from design-tokens/tokens.json
  */
 
@@ -10,12 +10,12 @@
   --md-sys-color-primary-container: #D3E3FD;
   --md-sys-color-on-primary-container: #08203B;
 
-  --md-sys-color-secondary: #0088AA;
+  --md-sys-color-secondary: #00708C;
   --md-sys-color-on-secondary: #FFFFFF;
   --md-sys-color-secondary-container: #E5FBFF;
   --md-sys-color-on-secondary-container: #005C73;
 
-  --md-sys-color-tertiary: #C73E3E;
+  --md-sys-color-tertiary: #B4232C;
   --md-sys-color-on-tertiary: #FFFFFF;
   --md-sys-color-tertiary-container: #FFEAEA;
   --md-sys-color-on-tertiary-container: #69000D;
@@ -24,26 +24,30 @@
   --md-sys-color-surface-dim: #F1F5FA;
   --md-sys-color-surface-bright: #FFFFFF;
   --md-sys-color-surface-container-lowest: #FFFFFF;
-  --md-sys-color-surface-container-low: #F7F9FC;
+  --md-sys-color-surface-container-low: #F4F7FB;
   --md-sys-color-surface-container: #F1F5FA;
   --md-sys-color-surface-container-high: #EAF0FF;
   --md-sys-color-surface-container-highest: #E8EDF5;
 
   --md-sys-color-on-surface: #0D2B4E;
-  --md-sys-color-on-surface-variant: #6B7C93;
+  --md-sys-color-on-surface-variant: #52647A;
   --md-sys-color-outline: #9AA8BC;
-  --md-sys-color-outline-variant: #E8EDF5;
+  --md-sys-color-outline-variant: #DCE4F0;
 
-  --md-sys-color-error: #C73E3E;
+  --md-sys-color-error: #B4232C;
   --md-sys-color-on-error: #FFFFFF;
   --md-sys-color-error-container: #FFEAEA;
   --md-sys-color-on-error-container: #69000D;
 
   /* === Material 3 Typography === */
-  --md-sys-typescale-font-sans: Inter, Poppins, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --md-sys-typescale-font-display: "Plus Jakarta Sans", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --md-sys-typescale-font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --md-sys-typescale-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --md-sys-typescale-headline-small: 700 24px/32px var(--md-sys-typescale-font-sans);
-  --md-sys-typescale-title-large: 600 22px/28px var(--md-sys-typescale-font-sans);
+  --md-sys-typescale-display-small: 700 36px/44px var(--md-sys-typescale-font-display);
+  --md-sys-typescale-headline-large: 700 32px/40px var(--md-sys-typescale-font-display);
+  --md-sys-typescale-headline-medium: 700 28px/36px var(--md-sys-typescale-font-display);
+  --md-sys-typescale-headline-small: 700 24px/32px var(--md-sys-typescale-font-display);
+  --md-sys-typescale-title-large: 600 22px/28px var(--md-sys-typescale-font-display);
   --md-sys-typescale-title-medium: 600 16px/24px var(--md-sys-typescale-font-sans);
   --md-sys-typescale-title-small: 600 14px/20px var(--md-sys-typescale-font-sans);
   --md-sys-typescale-body-large: 400 16px/24px var(--md-sys-typescale-font-sans);
@@ -53,26 +57,30 @@
   --md-sys-typescale-label-medium: 600 12px/16px var(--md-sys-typescale-font-sans);
   --md-sys-typescale-label-small: 600 11px/16px var(--md-sys-typescale-font-sans);
 
-  /* === Material 3 Shape, Elevation & State Layers === */
+  /* === Material 3 Shape, Elevation, Glass & State Layers === */
   --md-sys-shape-corner-small: 8px;
   --md-sys-shape-corner-medium: 12px;
   --md-sys-shape-corner-large: 16px;
   --md-sys-shape-corner-extra-large: 28px;
   --md-sys-shape-corner-full: 9999px;
-  --md-sys-elevation-level1: 0 1px 3px rgba(13, 43, 78, 0.08);
-  --md-sys-elevation-level2: 0 4px 12px rgba(13, 43, 78, 0.08);
-  --md-sys-elevation-level3: 0 8px 24px rgba(13, 43, 78, 0.12);
+  --md-sys-elevation-level0: none;
+  --md-sys-elevation-level1: 0px 1px 2px rgba(13, 43, 78, 0.05), 0px 2px 6px rgba(13, 43, 78, 0.04);
+  --md-sys-elevation-level2: 0px 4px 12px rgba(13, 43, 78, 0.08), 0px 1px 3px rgba(13, 43, 78, 0.04);
+  --md-sys-elevation-level3: 0px 12px 32px rgba(13, 43, 78, 0.14), 0px 2px 6px rgba(13, 43, 78, 0.06);
+  --md-sys-elevation-brand-glow: 0px 8px 24px rgba(13, 43, 78, 0.22);
+  --md-sys-glass-bg: rgba(255, 255, 255, 0.86);
+  --md-sys-glass-border: rgba(220, 228, 240, 0.90);
   --md-sys-state-hover-opacity: 0.08;
   --md-sys-state-focus-opacity: 0.10;
   --md-sys-state-pressed-opacity: 0.10;
 
-  /* === Flexport Latitude Logistics Status Tokens === */
+  /* === Flexport Latitude Logistics Status Tokens (Light) === */
   --lat-status-booked-bg: #EAF0FF;
   --lat-status-booked-fg: #0D2B4E;
   --lat-status-at-cfs-bg: #E5FBFF;
   --lat-status-at-cfs-fg: #005C73;
   --lat-status-mismatch-bg: #FFEAEA;
-  --lat-status-mismatch-fg: #C73E3E;
+  --lat-status-mismatch-fg: #A81D27;
   --lat-status-sealed-bg: #E8FBF0;
   --lat-status-sealed-fg: #1A7A41;
   --lat-status-customs-pending-bg: #FFF6E5;
@@ -88,7 +96,7 @@
   --lat-status-delivered-bg: #E8FBF0;
   --lat-status-delivered-fg: #1A7A41;
   --lat-status-disputed-bg: #FFEAEA;
-  --lat-status-disputed-fg: #C73E3E;
+  --lat-status-disputed-fg: #A81D27;
 
   /* === Flexport Latitude Table/Card Density === */
   --lat-density-compact-row: 36px;
@@ -108,7 +116,7 @@
   --md-sys-color-on-primary-container: #D3E3FD;
 
   --md-sys-color-secondary: #00D4FF;
-  --md-sys-color-on-secondary: #004759;
+  --md-sys-color-on-secondary: #003544;
   --md-sys-color-secondary-container: #005C73;
   --md-sys-color-on-secondary-container: #E5FBFF;
 
@@ -117,24 +125,55 @@
   --md-sys-color-tertiary-container: #930017;
   --md-sys-color-on-tertiary-container: #FFDAD9;
 
-  --md-sys-color-surface: #0D1117;
-  --md-sys-color-surface-dim: #080B10;
-  --md-sys-color-surface-bright: #1F2937;
-  --md-sys-color-surface-container-lowest: #080B10;
-  --md-sys-color-surface-container-low: #111827;
-  --md-sys-color-surface-container: #162032;
-  --md-sys-color-surface-container-high: #1F2B3F;
-  --md-sys-color-surface-container-highest: #28364F;
+  --md-sys-color-surface: #0B111A;
+  --md-sys-color-surface-dim: #070B12;
+  --md-sys-color-surface-bright: #1D2B42;
+  --md-sys-color-surface-container-lowest: #070B12;
+  --md-sys-color-surface-container-low: #101826;
+  --md-sys-color-surface-container: #162133;
+  --md-sys-color-surface-container-high: #1D2B42;
+  --md-sys-color-surface-container-highest: #253652;
 
   --md-sys-color-on-surface: #F1F5FA;
-  --md-sys-color-on-surface-variant: #9AA8BC;
+  --md-sys-color-on-surface-variant: #9FB0C7;
   --md-sys-color-outline: #6B7C93;
-  --md-sys-color-outline-variant: #28364F;
+  --md-sys-color-outline-variant: #253652;
 
   --md-sys-color-error: #FF6B6B;
   --md-sys-color-on-error: #69000D;
   --md-sys-color-error-container: #930017;
   --md-sys-color-on-error-container: #FFDAD9;
+
+  --md-sys-elevation-level1: 0px 1px 3px rgba(0, 0, 0, 0.40);
+  --md-sys-elevation-level2: 0px 6px 16px rgba(0, 0, 0, 0.48);
+  --md-sys-elevation-level3: 0px 14px 36px rgba(0, 0, 0, 0.60);
+  --md-sys-elevation-brand-glow: 0px 8px 24px rgba(0, 212, 255, 0.16);
+  --md-sys-glass-bg: rgba(16, 24, 38, 0.84);
+  --md-sys-glass-border: rgba(159, 176, 199, 0.16);
+
+  /* === Flexport Latitude Logistics Status Tokens (Dark) === */
+  --lat-status-booked-bg: #162844;
+  --lat-status-booked-fg: #D3E3FD;
+  --lat-status-at-cfs-bg: #09303E;
+  --lat-status-at-cfs-fg: #9CEEFF;
+  --lat-status-mismatch-bg: #45141A;
+  --lat-status-mismatch-fg: #FFB4B4;
+  --lat-status-sealed-bg: #0F3522;
+  --lat-status-sealed-fg: #86EFAC;
+  --lat-status-customs-pending-bg: #3D2B08;
+  --lat-status-customs-pending-fg: #FCD34D;
+  --lat-status-hs-flagged-bg: #45141A;
+  --lat-status-hs-flagged-fg: #FFB4B4;
+  --lat-status-cleared-bg: #0F3522;
+  --lat-status-cleared-fg: #86EFAC;
+  --lat-status-in-transit-bg: #09303E;
+  --lat-status-in-transit-fg: #9CEEFF;
+  --lat-status-duty-due-bg: #3D2B08;
+  --lat-status-duty-due-fg: #FCD34D;
+  --lat-status-delivered-bg: #0F3522;
+  --lat-status-delivered-fg: #86EFAC;
+  --lat-status-disputed-bg: #45141A;
+  --lat-status-disputed-fg: #FFB4B4;
 }
 
 /* === Logistics & Accessibility Utilities === */
